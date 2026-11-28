@@ -97,8 +97,9 @@ export function ChooseStep() {
   const roundVia = draft.multicity ? draft.stops : returnsToPickup ? [...draft.stops, ...(sameAsPickup || !drop ? [] : [drop])] : [];
 
   // A cab type the office turned off for this location is left out completely: no card, no tab.
-  // Auto / Bike appear only once the server has priced them for this trip (local ride or hourly rental).
-  const localTrip = localOnlyTrip({ tripType, multicity: draft.multicity, distanceKm: route?.distanceKm });
+  // Auto / Bike appear only for an hourly rental or a ride from the Local sheet (it marks the draft with `pickupWhen`; the
+  // Outstation, Multicity and Airport forms clear it), and only once the server has priced them for this trip.
+  const localTrip = localOnlyTrip({ tripType, multicity: draft.multicity, distanceKm: route?.distanceKm, localRide: draft.pickupWhen !== '' });
   const visible = useMemo(() => categories.filter((c) => !q.hidden.has(c.id) && (!isLocalOnlyCategory(c) || (localTrip && q.entries.get(c.id)?.ok === true))), [categories, q.hidden, q.entries, localTrip]);
   // With CNG chosen for the booking, only cabs with a CNG fare are listed: a cab type with CNG turned off (or with no CNG
   // rates) is left out. Until the server has answered, every cab stays listed. (A Round Trip chooses fuel per cab.)

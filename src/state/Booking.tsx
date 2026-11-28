@@ -22,7 +22,7 @@ import { useServerQuotes, type ServerQuoteState } from '@core/hooks/useServerQuo
 import type { HillStationInfo, ServerCategoryQuote, ServerTimePackage } from '@core/services/quoteService';
 import { requestedTripDays } from '@core/utils/timePackages';
 import { scheduleProblem } from '@core/utils/bookingRules';
-import { ridenowPickup, ridenowStale } from '@/lib/schedule';
+import { localLeadMinutes, ridenowPickup, ridenowStale } from '@/lib/schedule';
 import { useServerLeadMinutes } from '@/lib/bookingWindow';
 import { useCustomerData } from '@core/context/CustomerData';
 import { useAuth } from '@/state/Auth';
@@ -172,7 +172,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const quoteRequest = useMemo(() => {
     const { pickup, drop, scheduledAt, tripEndAt, tripType, promoCode } = draft;
     // Ride now follows the server's own minimum notice (it may be under the 30 minutes every other booking keeps).
-    const timeOk = draft.pickupWhen === 'now' ? !!scheduledAt && scheduledAt.getTime() - Date.now() >= rideNowLead * 60000 : !!scheduledAt && !scheduleProblem(scheduledAt);
+    const timeOk = draft.pickupWhen === 'now' ? !!scheduledAt && scheduledAt.getTime() - Date.now() >= rideNowLead * 60000 : !!scheduledAt && !scheduleProblem(scheduledAt, Date.now(), draft.pickupWhen === 'later' ? localLeadMinutes(rideNowLead) : undefined);
     if (!pickup || !drop || !scheduledAt || !timeOk) return null;
     if (tripType === 'Round Trip' && (!tripEndAt || tripEndAt.getTime() < scheduledAt.getTime())) return null;
     return {

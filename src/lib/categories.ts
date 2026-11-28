@@ -76,11 +76,12 @@ export function isLocalOnlyCategory(c: { name: string }): boolean {
 }
 
 /**
- * Whether Auto / Bike may be offered for this trip: an hourly rental, or a One Way ride inside the local distance. Outstation,
- * round trip, airport and multicity trips never list them, even when an older booking server prices them.
+ * Whether Auto / Bike may be offered for this trip: an hourly rental, or a Local Pickup & Drop ride (`localRide`: booked on
+ * the Local sheet) inside the local distance. Outstation (One Way or Round Trip, however short), multicity and airport trips
+ * never list them, even when the booking server prices them.
  */
-export function localOnlyTrip(t: { tripType: string; multicity?: boolean; distanceKm?: number | null }): boolean {
+export function localOnlyTrip(t: { tripType: string; multicity?: boolean; distanceKm?: number | null; localRide?: boolean }): boolean {
   if (t.multicity) return false;
   if (t.tripType === 'Local Rental') return true;
-  return t.tripType === 'One Way' && typeof t.distanceKm === 'number' && !isOutstation(t.distanceKm);
+  return t.localRide === true && t.tripType === 'One Way' && typeof t.distanceKm === 'number' && !isOutstation(t.distanceKm);
 }

@@ -33,7 +33,7 @@ import { primeChime } from '@/lib/confirmChime';
 import { saveDraft, RENTAL_PACKAGE_HOURS } from '@/lib/draft';
 import { setPendingReturn } from '@/lib/pendingReturn';
 import { useDeviceLocation, useMinWidth, useOnline } from '@/lib/hooks';
-import { LOCATION_HELP, combineDateTime, earliestSlot, latestPickup, markScheduled, pickupTimeOptions, ridenowBookingTime, ridenowPickup, toDateInput, toTimeInput } from '@/lib/schedule';
+import { combineDateTime, earliestSlot, latestPickup, localLeadMinutes, LOCATION_HELP, markScheduled, quickDaySwitch, ridenowBookingTime, ridenowPickup, timeForDay, toDateInput, toTimeInput } from '@/lib/schedule';
 import { useSeo } from '@/lib/seo';
 import { LOCAL_CITIES, QUICK_CITIES } from '@/pages/book/content';
 import { dragToScroll } from '@/lib/dragScroll';
@@ -56,8 +56,6 @@ type LatLng = { lat: number; lng: number };
 
 /** Pickup & Drop is for one city; the server treats anything longer than this (by road) as outstation. */
 const CITY_LIMIT_KM = 40;
-/** Pickup times offered in the dropdown: every half hour; "Other time" opens the wheel for anything else. */
-const TIME_SLOTS = Array.from({ length: 38 }, (_, i) => `${String(5 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 const TILE_URL = (import.meta.env.VITE_MAP_TILE_URL as string | undefined) || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = (import.meta.env.VITE_MAP_ATTRIBUTION as string | undefined) || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const STATE_VIEW = { lat: 11.1, lng: 78.4, zoom: 7 };
@@ -420,6 +418,8 @@ function LocalRentalsSheet() {
   // A trip this sheet already set up (the rider signed in half-way, or came back to it) opens again on its cabs. Anything else
   // starts fresh: a drop is never taken from another service's search (an outstation drop is not a city drop), and the pickup
   // is asked first.
+  // Notice a scheduled Local / Rental pickup needs: 5 minutes, or the server's minimum when that is longer.
+  const minLead = localLeadMinutes(rideNowLead);
   const resume = !!draft.pickupWhen && !!real(draft.pickup) && (mode === 'hourly' ? draft.tripType === 'Local Rental' : draft.tripType === 'One Way' && !!real(draft.drop));
   const upcoming = draft.scheduledAt && draft.scheduledAt.getTime() > Date.now() ? draft.scheduledAt : null;
   const [pickup, setPickup] = useState<GeoPlace | null>(resume ? real(draft.pickup) : null);
@@ -428,7 +428,7 @@ function LocalRentalsSheet() {
   const [nowMs, setNowMs] = useState(() => Date.now());
   // The date and time the rider chose; null = none, so the ride is for now and the fields follow the clock.
   // A schedule of this same trip is kept across signing in.
-  const [chosen, setChosen] = useState<{ date: string; time: string } | null>(() => (resume && draft.pickupWhen === 'later' && upcoming && !scheduleProblem(upcoming) ? { date: toDateInput(upcoming), time: toTimeInput(upcoming) } : null));
+  const [chosen, setChosen] = useState<{ date: string; time: string } | null>(() => (resume && draft.pickupWhen === 'later' && upcoming && !scheduleProblem(upcoming, Date.now(), minLead) ? { date: toDateInput(upcoming), time: toTimeInput(upcoming) } : null));
   const [scheduleOpen, setScheduleOpen] = useState(chosen !== null);
   const when: 'now' | 'later' = chosen ? 'later' : 'now';
   const date = chosen?.date ?? toDateInput(new Date(nowMs));
@@ -653,16 +653,14 @@ function LocalRentalsSheet() {
 
   // ── When: day, time, hours ──
   const lastDay = toDateInput(latestPickup());
-  const first = earliestSlot(nowMs);
+  const first = earliestSlot(nowMs, minLead + 1);
   const firstDay = toDateInput(first);
   const firstTime = toTimeInput(first);
-  // Only times that can still be booked are offered, so there is nothing to scroll past.
-  const timeOptions = useMemo(() => pickupTimeOptions(date, TIME_SLOTS, nowMs), [date, nowMs]);
   const today = toDateInput(new Date(nowMs));
   // The rider's own date or time schedules the ride. Today, anything sooner than can be scheduled means "now".
   const choose = (day: string, at: string) => {
     setError('');
-    const tooSoon = !!scheduleProblem(combineDateTime(day, at));
+    const tooSoon = !!scheduleProblem(combineDateTime(day, at), Date.now(), minLead);
     if (!at || (tooSoon && day === toDateInput(new Date()))) return setChosen(null);
     setChosen({ date: day, time: tooSoon && day === firstDay ? firstTime : at });
   };
@@ -673,14 +671,14 @@ function LocalRentalsSheet() {
   }, []);
   useEffect(() => {
     if (!chosen) return;
-    if (chosen.date < firstDay || (chosen.date === firstDay && scheduleProblem(combineDateTime(chosen.date, chosen.time), nowMs))) setChosen({ date: firstDay, time: firstTime });
-  }, [nowMs]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (chosen.date < firstDay || (chosen.date === firstDay && scheduleProblem(combineDateTime(chosen.date, chosen.time), nowMs, minLead))) setChosen({ date: firstDay, time: firstTime });
+  }, [nowMs, minLead]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── The cabs, right in the sheet ──
   // On the last step the trip is written into the booking draft, so the booking server prices every cab here. A ride for now
   // keeps its pickup at the earliest time the server accepts (the booking state moves it forward); a scheduled one uses the chosen date and time.
   const picked = when === 'later' ? combineDateTime(date, time) : null;
-  const pickedOk = !!picked && !scheduleProblem(picked, nowMs);
+  const pickedOk = !!picked && !scheduleProblem(picked, nowMs, minLead);
   const scheduleKey = when === 'now' ? 'now' : pickedOk ? picked.toISOString() : '';
   const byRider = when === 'later';
   useEffect(() => {
@@ -702,7 +700,7 @@ function LocalRentalsSheet() {
   }, [rideId, stage, mode, pickup?.lat, pickup?.lng, pickup?.name, drop?.lat, drop?.lng, drop?.name, hours, scheduleKey, byRider, rideNowLead]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Cab types the office turned off here are not shown. Each cab shows the server's fare (Diesel rate card), or why it has none.
-  const localTrip = localOnlyTrip({ tripType: draft.tripType, multicity: false, distanceKm: route?.distanceKm });
+  const localTrip = localOnlyTrip({ tripType: draft.tripType, multicity: false, distanceKm: route?.distanceKm, localRide: true });
   const cabs = useMemo(() => categories.filter((c) => !q.hidden.has(c.id) && (!isLocalOnlyCategory(c) || localTrip)), [categories, q.hidden, localTrip]);
   const fareOf = (id: string) => quoteForFuel(q.entries.get(id), 'diesel');
   // Keep a cab selected: the first one with a fare, until the rider taps another. A scheduled ride is a cab's: Auto and
@@ -744,7 +742,7 @@ function LocalRentalsSheet() {
     if (when === 'later') {
       if (!date) return setError(msg('Choose a pickup date.'));
       if (!time) return setError(msg('Choose a pickup time.'));
-      const problem = scheduleProblem(picked);
+      const problem = scheduleProblem(picked, Date.now(), minLead);
       if (problem) {
         if (date === firstDay) { setChosen({ date: firstDay, time: firstTime }); return setError(`That time has passed. Pickup moved to the earliest time, ${formatTime12(firstTime)}. Tap again to continue.`); }
         return setError(problem);
@@ -871,30 +869,28 @@ function LocalRentalsSheet() {
       onSelect={onSearchPick}
     />
   ) : null;
-  // Today's list starts with the present time, so a chosen time can be put back to now.
-  const times = date === today ? [toTimeInput(new Date(nowMs)), ...timeOptions] : timeOptions;
+  // Pickup date and time, as on the Outstation form: the date with its Today / Tomorrow button, and a time field that opens
+  // the time picker.
+  const quickDay = quickDaySwitch(date, nowMs, minLead);
   const scheduleFields = (
     <>
-      <label className="lr-field lr-field--schedule">
-        <span>{t('Pickup Date')}</span>
-        <input type="date" className="lr-date" value={date} min={today} max={lastDay} {...opensDatePicker(() => setDateOpen(true))} />
-      </label>
-      <label className="lr-field lr-field--schedule">
-        <span>{t('Pickup Time')}</span>
-        <div className="lr-select">
-          <select
-            value={time}
-            onChange={(e) => {
-              if (e.target.value === '__other') { setTimeOpen(true); return; }
-              choose(date, e.target.value);
-            }}
-          >
-            {time && !times.includes(time) ? <option value={time}>{formatTime12(time)}</option> : null}
-            {times.map((t) => <option key={t} value={t}>{formatTime12(t)}</option>)}
-            <option value="__other">{t('Other time…')}</option>
-          </select>
-        </div>
-      </label>
+      <div className="lr-dt lr-dt--date">
+        <label className="lr-dt__label" htmlFor="lr-pickup-date">{t('Pickup date')}</label>
+        <input id="lr-pickup-date" type="date" className="lr-dt__date" value={date} min={today} max={lastDay} {...opensDatePicker(() => setDateOpen(true))} />
+        {quickDay ? (
+          <button type="button" className="lr-dt__chip" aria-label={t('Change the pickup date to {day}', { day: t(quickDay.label) })} onClick={() => choose(quickDay.to, timeForDay(quickDay.to, time, Date.now(), minLead))}>
+            {t(quickDay.label)}
+          </button>
+        ) : null}
+      </div>
+      <button type="button" className="lr-dt lr-dt--time" aria-label={`${t('Pickup time')}: ${formatTime12(time)}`} onClick={() => setTimeOpen(true)}>
+        <span className="lr-dt__label">{t('Pickup time')}</span>
+        <span className="lr-dt__value">{formatTime12(time)}</span>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="10.5" fill="currentColor" />
+          <path d="M12 6.5V12l3.6 2.2" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
     </>
   );
   // One option, Schedule. It carries the present date and time; opening it shows them to change. Left as they are the ride
@@ -909,7 +905,7 @@ function LocalRentalsSheet() {
           <span className="lr-when__text"><strong>{t('Schedule')}</strong><small>{whenText}</small></span>
         </button>
       </div>
-      {scheduleOpen ? <div className="lr-pair lr-pair--two">{scheduleFields}</div> : null}
+      {scheduleOpen ? <div className="lr-dtrow">{scheduleFields}</div> : null}
     </>
   );
 
@@ -1324,7 +1320,7 @@ function LocalRentalsSheet() {
       {pickerFor}
       {dateOpen ? <DatePicker title={t('Pickup Date')} value={date} min={today} max={lastDay} onClose={() => setDateOpen(false)} onSelect={(iso) => { choose(iso, time); setDateOpen(false); }} /> : null}
       {timeOpen ? (
-        <TimePicker title={t('Pickup time')} date={date} value={time} validate="pickup" onClose={() => setTimeOpen(false)} onConfirm={(at, day) => { choose(day || date, at); setTimeOpen(false); }} />
+        <TimePicker title={t('Pickup time')} date={date} value={time} validate="pickup" minLead={minLead} onClose={() => setTimeOpen(false)} onConfirm={(at, day) => { choose(day || date, at); setTimeOpen(false); }} />
       ) : null}
     </div>
   );
