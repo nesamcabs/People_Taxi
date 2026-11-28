@@ -4,12 +4,16 @@ import type { NearbyDot, NearbyKind } from '@/lib/nearbyDrivers';
 
 const SVG: Record<NearbyKind, string> = {
   cab:
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 36" width="17" height="31" aria-hidden="true">' +
-    '<rect x="1.5" y="1.5" width="17" height="33" rx="6" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>' +
-    '<path d="M4 10.5Q10 7 16 10.5L15 15Q10 13.4 5 15Z" fill="#1e293b"/>' +
-    '<rect x="5" y="16.5" width="10" height="9" rx="2" fill="#dbe6f7"/>' +
-    '<path d="M5 28Q10 30 15 28L15.6 31Q10 33 4.4 31Z" fill="#1e293b"/>' +
-    '<rect x="3.2" y="2.6" width="3" height="1.6" rx=".8" fill="#fcd34d"/><rect x="13.8" y="2.6" width="3" height="1.6" rx=".8" fill="#fcd34d"/>' +
+    // People Taxi: yellow car, cobalt roof with a white P.
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 48" width="22" height="38" aria-hidden="true">' +
+    '<path d="M3.4 11.5v6M24.6 11.5v6M3.4 33v6M24.6 33v6" stroke="#0c1b3d" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<path d="M4.4 18.2 1.6 19.8M23.6 18.2l2.8 1.6" stroke="#0c1b3d" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M14 2C20.2 2 23.4 4.8 23.8 10.2L24.4 18V38.4C24.4 43.2 20.8 46 14 46S3.6 43.2 3.6 38.4V18L4.2 10.2C4.6 4.8 7.8 2 14 2Z" fill="#ffc53d" stroke="#fff" stroke-width="1.8"/>' +
+    '<path d="M14 3.4C8.6 3.4 5.9 5.8 5.6 10.4L5 18V38.4C5 42.2 7.9 44.5 14 44.6Z" fill="#fff" opacity=".14"/>' +
+    '<path d="M7 16.6Q14 11.8 21 16.6L19.7 21.2Q14 19.4 8.3 21.2Z" fill="#0c1b3d"/><path d="M8.3 36.4Q14 38.2 19.7 36.4L20.6 39.6Q14 43 7.4 39.6Z" fill="#0c1b3d"/>' +
+    '<rect x="7.4" y="22" width="13.2" height="13.4" rx="4.4" fill="#1665e8"/>' +
+    '<path d="M11.4 33V24.4H14.7a2.9 2.9 0 0 1 0 5.8H11.4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M7.2 6.6 10.2 5M20.8 6.6 17.8 5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M7.4 43h2.8M17.8 43h2.8" stroke="#ff6b6b" stroke-width="1.5" stroke-linecap="round"/>' +
     '</svg>',
   auto:
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 32" width="17" height="27" aria-hidden="true">' +

@@ -199,7 +199,7 @@
 /* Drivers on local duty nearby: small top-down cars on the map, and how many beside the locate button. */
 .lr-cabwrap { display: grid; place-items: center; border: 0; background: none; pointer-events: none; }
 .lr-cabwrap--g { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; }
-.lr-cabdot { display: grid; place-items: center; width: 32px; height: 32px; filter: drop-shadow(0 2px 2px rgb(15 23 42 / 0.35)); }
+.lr-cabdot { display: grid; place-items: center; place-content: center; width: 32px; height: 32px; filter: drop-shadow(0 2px 2px rgb(15 23 42 / 0.35)); }
 /* The bar: a radar with the same car that is on the map, a LIVE / searching line and the count, then the locate button.
    Live: brand radar with rings going out. None: a pale radar that keeps sweeping, so it reads as "still looking". */
 .lr-mapbar.has-near {
