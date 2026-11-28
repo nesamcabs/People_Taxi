@@ -738,6 +738,8 @@
 .lr-plan { display: grid; gap: 8px; margin-top: 8px; }
 .lr-plan .lr-pair { margin-top: 0; }
 .lr-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lr-when--one { grid-template-columns: minmax(0, 1fr); }
+.lr-when--one .lr-when__text { justify-content: space-between; }
 .lr-when__opt {
   display: flex;
   align-items: center;
@@ -795,11 +797,12 @@
 .lr-sheet--tall .lr-trip strong { font-size: 0.9rem; }
 .lr-sheet--tall .lr-trip em { font-size: 0.76rem; }
 @media (max-width: 899.98px) {
-  .lr-sheet--tall .lr-trip { border-radius: 12px; }
-  .lr-sheet--tall .lr-trip::before { left: 16px; top: 22px; bottom: 22px; }
-  .lr-sheet--tall .lr-trip button { min-height: 40px; padding: 4px 12px; }
-  .lr-sheet--tall .lr-trip button + button::after { left: 34px; }
-  .lr-sheet--tall .lr-trip strong { font-size: 0.86rem; }
+  .lr-sheet--tall .lr-trip { border-radius: 10px; }
+  .lr-sheet--tall .lr-trip::before { left: 14px; top: 22px; bottom: 22px; }
+  .lr-sheet--tall .lr-trip button { min-height: 31px; padding: 2px 10px; gap: 8px; }
+  .lr-sheet--tall .lr-trip button + button::after { left: 29px; right: 10px; }
+  .lr-sheet--tall .lr-trip strong { font-size: 0.79rem; line-height: 1.25; }
+  .lr-sheet--tall .lr-trip em { font-size: 0.7rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lr-when__opt, .lr-when__icon { transition: none; }
@@ -847,12 +850,12 @@
   .lr-gripbtn::before { top: 4px; height: 4px; }
 
 
-  .lr-row { gap: 8px; margin: 6px 0 2px; }
-  .lr-row > .lr-addr, .lr-row > .lr-cta { min-height: 46px; border-radius: 12px; }
-  .lr-row > .lr-cta { padding: 0 14px; font-size: 0.85rem; }
-  .lr-addr { gap: 9px; padding: 6px 11px; }
-  .lr-addr strong { font-size: 0.875rem; }
-  .lr-addr small { font-size: 0.7rem; }
+  .lr-row { gap: 6px; margin: 4px 0 0; }
+  .lr-row > .lr-addr, .lr-row > .lr-cta { min-height: 38px; border-radius: 10px; }
+  .lr-row > .lr-cta { padding: 0 12px; font-size: 0.78rem; box-shadow: 0 6px 14px -8px rgb(var(--brand-rgb, 22 101 232) / 0.6); }
+  .lr-addr { gap: 8px; padding: 3px 10px; }
+  .lr-addr strong { font-size: 0.8rem; line-height: 1.2; }
+  .lr-addr small { font-size: 0.66rem; line-height: 1.25; }
   .lr-dot { width: 11px; height: 11px; border-width: 2px; }
   .lr-hint, .lr-warn { margin-top: 6px; font-size: 0.72rem; }
 

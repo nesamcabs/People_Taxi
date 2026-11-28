@@ -25,6 +25,7 @@ import { amountDue, isPaid, payableAmount, upiLink } from '@/lib/tripMoney';
 import { PayOnline } from '@/components/PayOnline';
 import { buildTripShareText, shareText } from '@/lib/share';
 import { printReceipt } from '@/lib/receipt';
+import { useTripGst } from '@core/hooks/useTripGst';
 import { useDeviceLocation, useOnline } from '@/lib/hooks';
 import { useSeo } from '@/lib/seo';
 import { useToasts } from '@/state/Toasts';
@@ -40,6 +41,7 @@ import { RideKindIcon } from '@/components/RideKindIcon';
 import { DriverCard } from '@/components/DriverCard';
 import { forKind, rideKind } from '@/lib/rideKind';
 import { msg, useT } from '@/i18n';
+import { wasScheduled } from '@/lib/schedule';
 import './findCab.css';
 
 const PHASE_TITLE: Record<TripRecord['phase'], string> = {
@@ -77,7 +79,7 @@ function stagesDone(t: TripRecord): number {
 const isLocalTrip = (t: TripRecord): boolean => isLocalBooking(t);
 /** Ride now: booked for the earliest pickup (within about 45 minutes of booking). While no driver has it, the radar "finding your cab" shows. */
 function isRideNow(t: TripRecord): boolean {
-  return isLocalTrip(t) && !!t.scheduledAt && !!t.createdAt && t.scheduledAt.getTime() - t.createdAt.getTime() <= 45 * 60 * 1000;
+  return isLocalTrip(t) && !wasScheduled(t.id) && !!t.scheduledAt && !!t.createdAt && t.scheduledAt.getTime() - t.createdAt.getTime() <= 45 * 60 * 1000;
 }
 const FIND_COPY: Partial<Record<TripRecord['phase'], { title: string; note: (pickup: string) => string }>> = {
   awaiting_review: { title: msg('Finding your cab…'), note: (p) => `We’ve got your ride request from ${p}. Hang on while we find a cab near you.` },
@@ -120,6 +122,7 @@ export function RidePage() {
   const [showSafety, setShowSafety] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [printing, setPrinting] = useState('');
+  const gst = useTripGst(trip);
   const [tripRoute, setTripRoute] = useState<{ key: string; info: RouteInfo } | null>(null);
 
   useSeo({ title: t(trip ? titleOf(trip) : 'Your ride'), noindex: true });
@@ -291,7 +294,7 @@ export function RidePage() {
   };
   const doPrint = () => {
     try {
-      printReceipt(trip, profile?.name || 'Customer');
+      printReceipt(trip, profile?.name || 'Customer', gst);
     } catch {
       setPrinting(msg('We couldn’t open the print dialog. Please try again.'));
     }
@@ -458,7 +461,7 @@ export function RidePage() {
       {phase === 'completed' ? (
         <>
           {printing ? <Notice tone="error">{t(printing)}</Notice> : null}
-          <FareBreakdown lines={tripFareLines(trip)} total={total} tolls={trip.tollCharges} policies={['payment', 'refund']} />
+          <FareBreakdown lines={tripFareLines(trip)} total={total} tolls={trip.tollCharges} policies={['payment', 'refund']} gst={gst} />
           {trip.paid && trip.paid.totalPaid > 0 ? (
             <p className="muted small">
               {t('Paid so far {paid} · Balance {due}', { paid: formatINR(trip.paid.totalPaid), due: formatINR(trip.paid.balanceDue) })}

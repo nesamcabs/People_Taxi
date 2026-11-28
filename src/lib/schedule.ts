@@ -126,6 +126,12 @@ export function pickupTimeOptions(date: string, slots: readonly string[], now = 
 
 export const latestPickup = (now = Date.now()) => new Date(now + getMaxAdvanceDays() * 86400000);
 
+// A ride the rider gave their own time to (Local / Rental): its screen says it is booked, never "finding your cab", even
+// when that time is close. Remembered on this device.
+const SCHEDULED_KEY = 'peopletaxi.scheduled.';
+export const markScheduled = (id: string): void => { try { localStorage.setItem(SCHEDULED_KEY + id, '1'); } catch { /* storage unavailable */ } };
+export const wasScheduled = (id: string): boolean => { try { return localStorage.getItem(SCHEDULED_KEY + id) === '1'; } catch { return false; } };
+
 /** Location problems explained for a browser (the shared texts talk about phone settings). */
 export const LOCATION_HELP: Record<LocationErrorKind, string> = {
   denied: 'Location permission was not granted. Allow it in your browser, or search for your pickup.',
