@@ -2,8 +2,10 @@
 // Dates and durations follow the app language (@/i18n); fares, distances, phone numbers and clock times keep one format.
 import { dateLocale, translate } from '@/i18n';
 
+/** Rupees as charged: paise are shown when the amount has them ("₹1,387.50"), never rounded away. */
 export function formatINR(amount: number): string {
-  return `₹${Math.round(amount).toLocaleString('en-IN')}`;
+  const paise = Math.round(amount * 100);
+  return `₹${(paise / 100).toLocaleString('en-IN', paise % 100 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 })}`;
 }
 
 export function formatDistance(km: number): string {

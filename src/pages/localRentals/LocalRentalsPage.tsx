@@ -701,18 +701,19 @@ function LocalRentalsSheet() {
 
   // Cab types the office turned off here are not shown. Each cab shows the server's fare (Diesel rate card), or why it has none.
   const localTrip = localOnlyTrip({ tripType: draft.tripType, multicity: false, distanceKm: route?.distanceKm, localRide: true });
-  const cabs = useMemo(() => categories.filter((c) => !q.hidden.has(c.id) && (!isLocalOnlyCategory(c) || localTrip)), [categories, q.hidden, localTrip]);
+  // Auto and Bike are for now only (no schedule): while Schedule is open they are not listed.
+  const cabs = useMemo(() => categories.filter((c) => !q.hidden.has(c.id) && (!isLocalOnlyCategory(c) || (localTrip && !scheduleOpen))), [categories, q.hidden, localTrip, scheduleOpen]);
   const fareOf = (id: string) => quoteForFuel(q.entries.get(id), 'diesel');
-  // Keep a cab selected: the first one with a fare, until the rider taps another. A scheduled ride is a cab's: Auto and
-  // Bike (ride-now only) are never picked for it on their own.
-  const fits = (c: (typeof cabs)[number]) => when === 'now' || !isLocalOnlyCategory(c);
+  const barred = (c: { name: string }) => scheduleOpen && isLocalOnlyCategory(c);
+  // Keep a cab selected: the first one with a fare, until the rider taps another. An Auto / Bike left selected is moved
+  // off when Schedule is open.
   useEffect(() => {
     if (stage !== 'when' || !q.entries.size) return;
-    const chosen = cabs.find((c) => c.id === draft.categoryId);
-    if (fareOf(draft.categoryId) && (!chosen || fits(chosen))) return;
-    const first = cabs.find((c) => !!fareOf(c.id) && fits(c));
+    const current = categories.find((c) => c.id === draft.categoryId);
+    if (fareOf(draft.categoryId) && !(current && barred(current))) return;
+    const first = cabs.find((c) => !!fareOf(c.id));
     if (first) update({ categoryId: first.id });
-  }, [stage, q.entries, cabs, draft.categoryId, when]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [stage, q.entries, cabs, draft.categoryId, scheduleOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const needsHours = mode === 'hourly' && !hours;
   const needsTime = when === 'later' && !pickedOk;
@@ -721,10 +722,7 @@ function LocalRentalsSheet() {
   // Auto and Bike are for now only: while one is the chosen ride there is no Schedule option (cabs keep it).
   // (Only while it shows as chosen: with no fares on screen, e.g. before signing in, the option stays.)
   const rideNowOnly = !!cab && isLocalOnlyCategory(cab) && cabs.some((c) => c.id === cab.id) && (!!fareOf(cab.id) || q.quoteLoading);
-  // Left on a schedule with no cab that can be priced, the ride goes back to now.
-  const noCab = !cabs.some((c) => !isLocalOnlyCategory(c) && !!fareOf(c.id));
-  useEffect(() => { if (stage === 'when' && rideNowOnly && noCab && !q.quoteLoading && when !== 'now') rideForNow(); }, [stage, rideNowOnly, noCab, q.quoteLoading, when]);
-  const canBook = !needsHours && !needsTime && !!cab && !!fare && q.authoritative && !q.unavailable.has(cab.id) && quoteMatchesFuel(fare, q.entries.get(cab.id), 'diesel');
+  const canBook = !needsHours && !needsTime && !!cab && !barred(cab) && !!fare &&q.authoritative && !q.unavailable.has(cab.id) && quoteMatchesFuel(fare, q.entries.get(cab.id), 'diesel');
   // Ride now is sent at the current time, which can price a little differently from the quote on screen (e.g. at the
   // night-charge hour). The server then answers with the fare for that time: keep it for this cab, and the next tap books on it.
   const tripKey = JSON.stringify([draft.categoryId, pickup?.lat, pickup?.lng, drop?.lat, drop?.lng, mode, hours, when]);
@@ -1059,7 +1057,7 @@ function LocalRentalsSheet() {
             const on = c.id === draft.categoryId && !!fq;
             const km = fq?.includedKm ? `${+fq.includedKm.toFixed(1)} km incl.` : '';
             const hrs = mode === 'hourly' && q.entries.get(c.id)?.rentalHours ? `${q.entries.get(c.id)!.rentalHours} hr` : '';
-            const pick = () => { update({ categoryId: c.id }); if (isLocalOnlyCategory(c)) rideForNow(); setError(''); };
+            const pick = () => { update({ categoryId: c.id }); setError(''); };
             return (
               <div key={c.id} className={`lr-cab ${on ? 'is-on' : ''} ${fq ? '' : 'is-off'}`}>
                 {/* The cab photo opens its fare breakdown (and picks the cab); the rest of the row just picks it. */}

@@ -33,7 +33,7 @@ import type {
   UserProfile,
 } from '../types';
 import { formatDate, formatTime, num, str, toDate } from '../utils/format';
-import { gstSignature, gstViewOfInvoice, mapGstDetails, type GstView } from '../utils/gst';
+import { gstSignature, gstViewOfInvoice, mapGstDetails, tollGstAdded, type GstView } from '../utils/gst';
 import { isValidLatLng } from '../utils/geo';
 import { isLocalBooking, localCancellation } from '../utils/localTrip';
 import { withTimeout, errorCode } from '../utils/retry';
@@ -213,6 +213,7 @@ export function mapBooking(id: string, d: Record<string, unknown>): TripRecord {
         ? { status: str((d.refund as Record<string, unknown>).status), amount: num((d.refund as Record<string, unknown>).amount) }
         : null,
     tollCharges: num(d.tollCharges),
+    tollGst: tollGstAdded(d),
     extraCharges: extras?.status === 'approved' ? num(extraCustomer?.totalPaise) / 100 : 0,
     couponCode: str(d.couponCode),
     paymentMethod: str(d.paymentMethod) || 'Cash',

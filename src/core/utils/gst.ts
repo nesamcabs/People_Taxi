@@ -50,7 +50,8 @@ function rowsOf(split: string, rate: number, a: Amounts, total: number): GstView
 /** The breakdown of a quoted or booked fare; null when the fare carries no GST determination (older records). */
 export function gstViewOfFare(fare: FareBreakdown | null | undefined): GstView | null {
   const g = fare?.gstDetails;
-  if (!fare || !g) return null;
+  // An exempt or non-GST supply shows no tax block.
+  if (!fare || !g || (!!g.supplyType && g.supplyType !== 'taxable')) return null;
   return {
     rows: rowsOf(g.split, g.rate, g, fare.gst),
     taxableAmount: fare.taxableAmount,
@@ -62,7 +63,8 @@ export function gstViewOfFare(fare: FareBreakdown | null | undefined): GstView |
 
 /** The breakdown printed on an issued invoice; null when it was voided or shows no GST. */
 export function gstViewOfInvoice(d: Record<string, unknown> | undefined): GstView | null {
-  if (!d || d.invoiceStatus === 'Cancelled' || typeof d.totalTax !== 'number') return null;
+  // A pro forma is not a tax document and a bill of supply carries no GST: neither shows a GST split.
+  if (!d || d.invoiceStatus === 'Cancelled' || d.documentType === 'Pro forma' || d.documentType === 'Bill of supply' || typeof d.totalTax !== 'number') return null;
   const a: Amounts = { cgst: num(d.cgst), sgst: num(d.sgst), utgst: num(d.utgst), igst: num(d.igst) };
   const split = str(d.taxSplit) || (a.igst ? 'IGST' : a.utgst ? 'CGST + UTGST' : a.cgst ? 'CGST + SGST' : '');
   const company = (d.companySnapshot ?? {}) as Record<string, unknown>;
@@ -92,11 +94,24 @@ export function gstReceiptHtml(view: GstView): string {
     .join('')}</table>${escapeHtml(place)}</div>`;
 }
 
+/** GST added on a booking's toll / parking receipts (the server's passThroughTax): 0 unless its GST rule adds it. */
+export function tollGstAdded(booking: Record<string, unknown>): number {
+  const g = ((booking.fareBreakdown ?? {}) as { gstDetails?: { rate?: number; split?: string; tollTax?: string; parkingTax?: string } }).gstDetails;
+  const total = Math.round(Math.max(0, num(booking.tollCharges)) * 100);
+  if (!total || !g || (g.tollTax !== 'taxable_added' && g.parkingTax !== 'taxable_added')) return 0;
+  const receipts = Array.isArray(booking.tolls) ? (booking.tolls as { name?: string; amount?: number }[]) : [];
+  const parking = Math.min(total, receipts.filter((r) => /park|entry|airport/i.test(r.name ?? '')).reduce((s, r) => s + Math.round(num(r.amount) * 100), 0));
+  const bp = Math.round(num(g.rate) * 10000);
+  const tax = (paise: number) => (g.split?.startsWith('CGST') ? 2 * Math.floor((paise * bp + 10000) / 20000) : Math.floor((paise * bp + 5000) / 10000));
+  return ((g.tollTax === 'taxable_added' ? tax(total - parking) : 0) + (g.parkingTax === 'taxable_added' ? tax(parking) : 0)) / 100;
+}
+
 /** A booking's saved GST determination, read field by field. */
 export function mapGstDetails(v: unknown): GstDetails | undefined {
   if (!v || typeof v !== 'object') return undefined;
   const g = v as Record<string, unknown>;
   return {
+    ...(g.supplyType === 'exempt' || g.supplyType === 'non_gst' ? { supplyType: g.supplyType } : {}),
     supplierState: str(g.supplierState), boardingState: str(g.boardingState), placeOfSupply: str(g.placeOfSupply),
     split: str(g.split) as GstDetails['split'], rate: num(g.rate), mode: g.mode === 'excluded' ? 'excluded' : 'included',
     cgst: num(g.cgst), sgst: num(g.sgst), utgst: num(g.utgst), igst: num(g.igst),

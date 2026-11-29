@@ -16,7 +16,7 @@ export function receiptHtml(trip: TripRecord, customerName: string, gst: GstView
   const lines = tripFareLines(trip);
   const rows = [
     ...lines.filter((l) => l.treatment === 'included' && l.amount !== null && !(gst && GST_LINE_KEYS.includes(l.key))).map((l) => [l.label, l.amount ?? 0] as [string, number]),
-    ...(trip.tollCharges ? [['Tolls & parking', trip.tollCharges] as [string, number]] : []),
+    ...(trip.tollCharges ? [['Tolls & parking', trip.tollCharges + (trip.tollGst ?? 0)] as [string, number]] : []),
     ...(trip.extraCharges ? [['Waiting / hill / roof carrier (approved)', trip.extraCharges] as [string, number]] : []),
   ]
     .map(([label, amount]) => `<tr><td>${escapeHtml(label)}</td><td class="r">${escapeHtml(money(amount))}</td></tr>`)

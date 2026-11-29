@@ -97,9 +97,9 @@ export function ChooseStep() {
   const roundVia = draft.multicity ? draft.stops : returnsToPickup ? [...draft.stops, ...(sameAsPickup || !drop ? [] : [drop])] : [];
 
   // A cab type the office turned off for this location is left out completely: no card, no tab.
-  // Auto / Bike appear only for an hourly rental or a ride from the Local sheet (it marks the draft with `pickupWhen`; the
-  // Outstation, Multicity and Airport forms clear it), and only once the server has priced them for this trip.
-  const localTrip = localOnlyTrip({ tripType, multicity: draft.multicity, distanceKm: route?.distanceKm, localRide: draft.pickupWhen !== '' });
+  // Auto / Bike have no schedule: they appear only for a "ride now" local or hourly trip from the Local sheet (it marks the
+  // draft with `pickupWhen`; every form with its own date and time clears it), and only once the server has priced them.
+  const localTrip = draft.pickupWhen === 'now' && localOnlyTrip({ tripType, multicity: draft.multicity, distanceKm: route?.distanceKm, localRide: true });
   const visible = useMemo(() => categories.filter((c) => !q.hidden.has(c.id) && (!isLocalOnlyCategory(c) || (localTrip && q.entries.get(c.id)?.ok === true))), [categories, q.hidden, q.entries, localTrip]);
   // With CNG chosen for the booking, only cabs with a CNG fare are listed: a cab type with CNG turned off (or with no CNG
   // rates) is left out. Until the server has answered, every cab stays listed. (A Round Trip chooses fuel per cab.)
@@ -158,7 +158,7 @@ export function ChooseStep() {
   const offersCng = sharedFuel === 'cng' || visible.some((c) => !!cngOf(c));
   const chooseSharedFuel = (f: Fuel) => update({ fuelType: draftFuelOf(f) });
   // Continue: a quoted cab, and the booking's current quote must be that cab's quote on the chosen fuel.
-  const canContinue = q.authoritative && !!quote && !tooFar && !!selected && !q.unavailable.has(selected.id) && (roundPick || quoteMatchesFuel(quote, q.entries.get(selected.id), sharedFuel));
+  const canContinue = q.authoritative && !!quote && !tooFar && !!selected && (localTrip || !isLocalOnlyCategory(selected)) && !q.unavailable.has(selected.id) &&(roundPick || quoteMatchesFuel(quote, q.entries.get(selected.id), sharedFuel));
   // Round trips keep their own per-vehicle fuel choice inside the Vehicle & Package view (package fares are per vehicle).
   const fuelOf = (c: RideCategory): FuelChoice => (cngOf(c) ? fuelPick[c.id] ?? (c.id === categoryId && draft.fuelType === 'cng' ? 'cng' : 'diesel') : 'diesel');
   const chooseCategory = (c: RideCategory) => (roundPick ? update({ categoryId: c.id, fuelType: fuelOf(c) === 'cng' ? 'cng' : '' }) : update({ categoryId: c.id }));

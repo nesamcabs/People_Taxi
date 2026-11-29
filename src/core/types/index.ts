@@ -120,6 +120,7 @@ export interface GstDetails {
   boardingState: string;
   placeOfSupply: string;
   split: 'CGST + SGST' | 'CGST + UTGST' | 'IGST' | 'Pending verification';
+  supplyType?: 'taxable' | 'exempt' | 'non_gst';
   rate: number;
   mode: 'included' | 'excluded';
   cgst: number;
@@ -215,6 +216,8 @@ export interface TripRecord {
   /** Refund recorded on a cancelled booking (status Pending / Processing / Completed …). */
   refund: { status: string; amount: number } | null;
   tollCharges: number;
+  /** GST added on the toll / parking receipts, when the booking's GST rule says so. */
+  tollGst?: number;
   /** Extra charges (waiting / hill / roof carrier) the office approved for this trip, incl. any GST, in rupees; 0 until then. */
   extraCharges?: number;
   couponCode: string;

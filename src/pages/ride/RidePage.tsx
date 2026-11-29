@@ -461,7 +461,7 @@ export function RidePage() {
       {phase === 'completed' ? (
         <>
           {printing ? <Notice tone="error">{t(printing)}</Notice> : null}
-          <FareBreakdown lines={tripFareLines(trip)} total={total} tolls={trip.tollCharges} policies={['payment', 'refund']} gst={gst} />
+          <FareBreakdown lines={tripFareLines(trip)} total={total} tolls={trip.tollCharges + (trip.tollGst ?? 0)} policies={['payment', 'refund']} gst={gst} />
           {trip.paid && trip.paid.totalPaid > 0 ? (
             <p className="muted small">
               {t('Paid so far {paid} · Balance {due}', { paid: formatINR(trip.paid.totalPaid), due: formatINR(trip.paid.balanceDue) })}
