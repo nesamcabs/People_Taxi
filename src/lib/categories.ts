@@ -69,19 +69,18 @@ export function categoryModels(c: Pick<RideCategory, 'name' | 'seats'>): string 
   return '';
 }
 
-/** Auto and Bike: local rides and hourly rental only. The same names the booking server recognises. */
+/** Auto and Bike: Local Pickup & Drop only on this site. The same names the booking server recognises. */
 export function isLocalOnlyCategory(c: { name: string }): boolean {
   const n = c.name.trim().toLowerCase();
   return /(^|[^a-z])(bike|scooter|scooty|motor ?cycle|two[- ]?wheeler)s?([^a-z]|$)/.test(n) || /^(e[- ]?|electric |cng )?auto(?![a-z])|rickshaw/.test(n);
 }
 
 /**
- * Whether Auto / Bike may be offered for this trip: an hourly rental, or a Local Pickup & Drop ride (`localRide`: booked on
- * the Local sheet) inside the local distance. Outstation (One Way or Round Trip, however short), multicity and airport trips
+ * Whether Auto / Bike may be offered for this trip: only a Local Pickup & Drop ride (`localRide`: booked on the Local sheet)
+ * inside the local distance. Hourly rental, Outstation (One Way or Round Trip, however short), multicity and airport trips
  * never list them, even when the booking server prices them.
  */
 export function localOnlyTrip(t: { tripType: string; multicity?: boolean; distanceKm?: number | null; localRide?: boolean }): boolean {
   if (t.multicity) return false;
-  if (t.tripType === 'Local Rental') return true;
   return t.localRide === true && t.tripType === 'One Way' && typeof t.distanceKm === 'number' && !isOutstation(t.distanceKm);
 }

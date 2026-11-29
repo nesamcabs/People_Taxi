@@ -70,8 +70,9 @@ export const LOCAL_MIN_LEAD_MIN = 5;
 export const localLeadMinutes = (serverLeadMin: number): number => Math.max(LOCAL_MIN_LEAD_MIN, serverLeadMin);
 
 // ── Ride now (Local / Rental) ──
-// The booking server's own minimum notice (admin → Settings → Operations & Security → "Minimum notice before pickup", saved as
-// settings/operations.bookingMinLeadMinutes) decides how soon "Ride now" can be. At 0 it is the current time.
+// "Ride now" is the current time: the booking server's minimum notice (admin → "Minimum notice before pickup") is for
+// scheduled rides only (functions/src/domain/advanceBooking.ts rideNowWindow).
+export const RIDE_NOW_LEAD_MIN = 0;
 
 /** "Ride now" keeps this much clear of the minimum notice, so the pickup is still valid when the booking reaches the server. */
 const NOW_MARGIN_MS = 60000;

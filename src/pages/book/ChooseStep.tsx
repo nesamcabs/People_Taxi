@@ -97,7 +97,7 @@ export function ChooseStep() {
   const roundVia = draft.multicity ? draft.stops : returnsToPickup ? [...draft.stops, ...(sameAsPickup || !drop ? [] : [drop])] : [];
 
   // A cab type the office turned off for this location is left out completely: no card, no tab.
-  // Auto / Bike have no schedule: they appear only for a "ride now" local or hourly trip from the Local sheet (it marks the
+  // Auto / Bike have no schedule: they appear only for a "ride now" Pickup & Drop trip from the Local sheet (it marks the
   // draft with `pickupWhen`; every form with its own date and time clears it), and only once the server has priced them.
   const localTrip = draft.pickupWhen === 'now' && localOnlyTrip({ tripType, multicity: draft.multicity, distanceKm: route?.distanceKm, localRide: true });
   const visible = useMemo(() => categories.filter((c) => !q.hidden.has(c.id) && (!isLocalOnlyCategory(c) || (localTrip && q.entries.get(c.id)?.ok === true))), [categories, q.hidden, q.entries, localTrip]);
@@ -208,9 +208,8 @@ export function ChooseStep() {
                 ) : null}
                 <div className="ts2__mid">
                   <div className="ts2__route">
-                    <p className="ts2__stop ts2__stop--from"><span className="ts2__dot" aria-hidden="true" /><span className="sr-only">{t('From')} </span><strong>{pickup.name}</strong></p>
-                    <span className="ts2__line" aria-hidden="true" />
-                    <p className="ts2__stop ts2__stop--to"><span className="ts2__pin" aria-hidden="true"><LineIcon name="pin" size={18} /></span><span className="sr-only">{t('To')} </span><strong>{returnsToPickup ? pickup.name : drop.id === 'place-local-disposal' ? t('Local City Disposal') : drop.name}</strong></p>
+                    <p className="ts2__stop ts2__stop--from"><span className="ts2__dot" aria-hidden="true" /><small>{t('Pickup')}</small><strong>{pickup.name}</strong></p>
+                    <p className="ts2__stop ts2__stop--to"><span className="ts2__pin" aria-hidden="true"><LineIcon name="pin" size={18} /></span><small>{t('Drop')}</small><strong>{returnsToPickup ? pickup.name : drop.id === 'place-local-disposal' ? t('Local City Disposal') : drop.name}</strong></p>
                     {roundVia.length ? <p className="trip-sum__via ts2__via"><LineIcon name="road" size={14} /> {t('Via {places}', { places: roundVia.map((stop) => stop.name).join(' → ') })}</p> : null}
                     {roundPick && q.selectedPackage ? (
                       <p className="trip-sum__via ts2__via"><LineIcon name="clock" size={14} /> {q.selectedPackage.days === 1 ? t('1 calendar day') : t('{n} calendar days', { n: q.selectedPackage.days })} · {t('Return by {when}', { when: `${packageDay(new Date(q.selectedPackage.endAt))}, ${packageClock(new Date(q.selectedPackage.endAt))}` })}</p>

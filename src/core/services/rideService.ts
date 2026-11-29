@@ -328,8 +328,10 @@ export interface RideRequestInput {
   paymentMethod: PaymentMethod;
   couponCode: string;
   notes: string;
-  /** Required: every booking is an advance booking. */
+  /** Required. For a "Ride now" it is the current time. */
   scheduledAt: Date | null;
+  /** Local / Rental: whether the rider tapped "Ride now" or "Schedule". It decides whether drivers get the duty at once. */
+  pickupChoice?: 'now' | 'scheduled';
   /** Round trips: when the trip ends. Billing counts Indian calendar dates from pickup to this instant. */
   tripEndAt?: Date | null;
   /** Round trips: the trip days chosen, and (time-based) the package picked — the server works out the return time from them. */
@@ -376,7 +378,7 @@ export async function createRideRequest(input: RideRequestInput): Promise<RideRe
     ...(input.fare.gstDetails ? { expectedGst: gstSignature(input.fare) } : {}),
     addOns: input.addOns, paymentMethod: input.paymentMethod, couponCode: input.couponCode, notes: input.notes, fuelType: input.fuelType === 'cng' ? 'cng' : undefined,
     whatsapp: input.whatsapp, email: input.email || undefined,
-    scheduledAt: input.scheduledAt.toISOString(), tripEndAt: input.tripType === 'Round Trip' ? input.tripEndAt?.toISOString() : undefined,
+    scheduledAt: input.scheduledAt.toISOString(), pickupChoice: input.pickupChoice, tripEndAt: input.tripType === 'Round Trip' ? input.tripEndAt?.toISOString() : undefined,
     tripDays: input.tripType === 'Round Trip' && !input.multicity && input.tripDays ? input.tripDays : undefined,
     timePackage: input.tripType === 'Round Trip' && !input.multicity && input.timePackage ? input.timePackage : undefined,
     rentalHours: input.tripType === 'Local Rental' && input.rentalHours ? input.rentalHours : undefined,

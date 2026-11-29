@@ -798,58 +798,43 @@
   .lr-hourly-plan { margin-top: 6px; }
 }
 
-/* ── Ride now / Schedule (Ola / Uber style): two slim one-line pills; Schedule opens the date and time under them ── */
+/* ── When: "Ride now" and "Schedule", two options side by side. Schedule opens the date and time under them. ── */
 .lr-sheet--tall .lr-body { padding-top: 4px; }
 .lr-plan { display: grid; gap: 8px; margin-top: 8px; }
 .lr-plan .lr-pair { margin-top: 0; }
-.lr-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.lr-when--one { grid-template-columns: minmax(0, 1fr); }
-.lr-when--one .lr-when__text { justify-content: space-between; }
-.lr-when__opt {
+.lr-whenpick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lr-whenpick__opt {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  min-height: 42px;
-  padding: 4px 12px 4px 6px;
+  min-height: 48px;
+  padding: 4px 10px;
   border: 1px solid var(--line-strong, #d5dae2);
-  border-radius: 999px;
+  border-radius: 14px;
   background: var(--surface, #fff);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
-.lr-when__opt:hover { border-color: var(--brand, #1665e8); }
-.lr-when__opt:focus-visible { outline: 2px solid var(--brand, #1665e8); outline-offset: 2px; }
-.lr-when__opt.is-on {
-  border-color: var(--brand, #1665e8);
-  background: var(--brand-soft, #eaf1ff);
-  box-shadow: inset 0 0 0 1px var(--brand, #1665e8);
-}
-.lr-when__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--sunken, #f1f4f9);
-  color: var(--muted, #5b6472);
-  transition: background 160ms ease, color 160ms ease;
-}
-.lr-when__opt.is-on .lr-when__icon { background: var(--brand, #1665e8); color: #fff; }
-.lr-when__text { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; overflow: hidden; white-space: nowrap; }
-.lr-when__text strong { flex: none; color: var(--ink, #14171c); font-size: 0.88rem; font-weight: 800; line-height: 1.2; }
-.lr-when__text small { overflow: hidden; color: var(--muted, #5b6472); font-size: 0.74rem; font-weight: 700; text-overflow: ellipsis; }
-.lr-when__opt.is-on .lr-when__text small { color: var(--brand-ink, var(--brand, #1665e8)); }
+.lr-whenpick__opt:hover { border-color: var(--brand, #1665e8); }
+.lr-whenpick__opt:focus-visible { outline: 2px solid var(--brand, #1665e8); outline-offset: 2px; }
+.lr-whenpick__opt.is-on { border-color: var(--brand, #1665e8); background: var(--brand-soft, #eaf1ff); box-shadow: inset 0 0 0 1px var(--brand, #1665e8); }
+.lr-whenpick__icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--brand-soft, #eaf1ff); color: var(--brand-ink, var(--brand, #1665e8)); }
+.lr-whenpick__opt.is-on .lr-whenpick__icon { background: var(--brand-gradient, linear-gradient(135deg, #2a7bff 0%, #1451d6 55%, #0d3aa8 100%)); color: #fff; }
+.lr-whenpick__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.lr-whenpick__text strong { overflow: hidden; color: var(--ink, #14171c); font-size: 0.88rem; font-weight: 900; line-height: 1.15; white-space: nowrap; text-overflow: ellipsis; }
+.lr-whenpick__text small { overflow: hidden; color: var(--muted, #5b6472); font-size: 0.72rem; font-weight: 700; line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; }
+.lr-whenpick__opt.is-on .lr-whenpick__text small { color: var(--brand-ink, var(--brand, #1665e8)); }
 @media (max-width: 899.98px) {
-  .lr-when__opt { min-height: 38px; padding: 3px 10px 3px 4px; gap: 6px; }
-  .lr-when__icon { width: 28px; height: 28px; }
-  .lr-when__icon .icon, .lr-when__icon svg { width: 16px; height: 16px; }
-  .lr-when__text strong { font-size: 0.82rem; }
-  .lr-when__text small { font-size: 0.7rem; }
+  .lr-whenpick { gap: 6px; }
+  .lr-whenpick__opt { gap: 6px; min-height: 44px; padding: 3px 8px; border-radius: 12px; }
+  .lr-whenpick__icon { width: 26px; height: 26px; }
+  .lr-whenpick__text strong { font-size: 0.82rem; }
+  .lr-whenpick__text small { font-size: 0.68rem; }
 }
 
 /* Pickup and drop in one card: two slim rows joined by a dotted line (Uber style), leaving more of the sheet for the rides. */
@@ -870,7 +855,7 @@
   .lr-sheet--tall .lr-trip em { font-size: 0.7rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lr-when__opt, .lr-when__icon { transition: none; }
+  .lr-whenpick__opt { transition: none; }
 }
 
 /* Google Maps: the map ends at the sheet, so Google's logo and terms are never covered. */

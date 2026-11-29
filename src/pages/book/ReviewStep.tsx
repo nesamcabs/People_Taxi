@@ -178,7 +178,8 @@ export function ReviewStep() {
   const cutoffError = tried && !cutoffAccepted ? msg('Please accept the 9:00 AM cutoff and the automatic upgrade to confirm.') : '';
   const blocker = !online
     ? msg('You’re offline. Reconnect to book.')
-    : scheduleProblem(scheduledAt) ||
+    // A "Ride now" is for the current time, so the notice a scheduled pickup needs does not apply to it.
+    : (draft.pickupWhen === 'now' ? '' : scheduleProblem(scheduledAt)) ||
       (!q.authoritative
         ? q.quoteLoading
           ? msg('Confirming fare with People Taxi…')
@@ -234,6 +235,7 @@ export function ReviewStep() {
         couponCode: q.coupon?.code ?? '',
         notes: fullNotes,
         scheduledAt,
+        ...(draft.pickupWhen === 'now' ? { pickupChoice: 'now' as const } : {}),
         tripEndAt: tripType === 'Round Trip' ? tripEndAt : null,
         tripDays: tripType === 'Round Trip' && !draft.multicity ? requestedTripDays(draft) : null,
         timePackage: tripType === 'Round Trip' && !draft.multicity ? q.selectedPackage?.id ?? null : null,

@@ -549,6 +549,8 @@ export const TA_BOOKING: Record<string, string> = {
   'When do you need the cab?': 'கேப் எப்போது வேண்டும்?',
   'Ride now': 'இப்போதே பயணம்',
   Schedule: 'பின்னர் திட்டமிடு',
+  'Pickup now': 'இப்போதே பிக்அப்',
+  'Pick date & time': 'தேதி, நேரம் தேர்வு',
   'Your ride is on': 'உங்கள் பயணம் தொடங்கியது',
   'Matching you with a cab nearby': 'அருகிலுள்ள கேப்புடன் இணைக்கிறோம்',
   'A cab is on the way to accept your ride': 'உங்கள் பயணத்தை ஏற்க ஒரு கேப் வருகிறது',

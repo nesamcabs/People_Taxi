@@ -16,10 +16,11 @@ describe('which trips may list Auto / Bike', () => {
     expect(localOnlyTrip({ tripType: 'Airport Taxi', distanceKm: 5, localRide: true })).toBe(false);
   });
 
-  it('Local Pickup & Drop does inside the local distance, and an hourly rental always', () => {
+  it('only Local Pickup & Drop does, inside the local distance; an hourly rental never', () => {
     expect(localOnlyTrip({ tripType: 'One Way', distanceKm: 6, localRide: true })).toBe(true);
     expect(localOnlyTrip({ tripType: 'One Way', distanceKm: 55, localRide: true })).toBe(false);
     expect(localOnlyTrip({ tripType: 'One Way', distanceKm: null, localRide: true })).toBe(false);
-    expect(localOnlyTrip({ tripType: 'Local Rental' })).toBe(true);
+    expect(localOnlyTrip({ tripType: 'Local Rental' })).toBe(false);
+    expect(localOnlyTrip({ tripType: 'Local Rental', localRide: true, distanceKm: 6 })).toBe(false);
   });
 });
