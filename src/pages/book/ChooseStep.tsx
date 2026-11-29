@@ -63,7 +63,7 @@ function SharedFuel({ value, onChange }: { value: Fuel; onChange: (v: Fuel) => v
   ];
   return (
     <div className="cs-sfuel">
-      <div className="cs-sfuel__seg" role="radiogroup" aria-label={t('Fuel')}>
+      <div className="cs-sfuel__seg" role="radiogroup" aria-label={t('Fuel')} data-fuel={value}>
         {opts.map((o) => (
           <label key={o.id} className={`cs-sfuel__opt cs-sfuel__opt--${o.id} ${value === o.id ? 'is-on' : ''}`}>
             <input type="radio" name="booking-fuel" value={o.id} checked={value === o.id} onChange={() => onChange(o.id)} />

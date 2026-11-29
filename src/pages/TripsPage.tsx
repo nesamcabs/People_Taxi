@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { TripRecord } from '@core/types';
 import { useCustomerData } from '@core/context/CustomerData';
@@ -36,13 +36,14 @@ function BoardingOtp({ id }: { id: string }) {
   if (!otp) return null;
   return (
     <div className="bk__otp">
-      <span>
+      <span className="bk__otp-badge" aria-hidden="true"><Icon name="shield-check" size={15} /></span>
+      <span className="bk__otp-text">
         <strong>{t('Boarding OTP')}</strong>
         <small>{t('Share only after you board the cab')}</small>
       </span>
-      <b className="num" aria-label={`${t('Boarding OTP')} ${otp.split('').join(' ')}`}>
-        {otp}
-      </b>
+      <span className="bk__otp-code num" role="img" aria-label={`${t('Boarding OTP')} ${otp.split('').join(' ')}`}>
+        {otp.split('').map((digit, i) => <b key={i} aria-hidden="true">{digit}</b>)}
+      </span>
     </div>
   );
 }
@@ -50,8 +51,8 @@ function BoardingOtp({ id }: { id: string }) {
 /** Corporate wording for what is still to be paid. */
 const SETTLEMENT: Record<string, string> = { 'Pay at drop': 'Payable at drop', 'Pay by UPI': 'Payable via UPI' };
 
-/** One booking, one card: date and status on top, the route, then vehicle and fare. The card opens the booking;
- *  the actions sit on their own line underneath. */
+/** One booking, one pass: date, status and the route on the blue top, then vehicle and fare under the tear line. The
+ *  card opens the booking; the actions sit on their own line underneath. */
 function TripRow({ trip, onCancel }: { trip: TripRecord; onCancel: (t: TripRecord) => void }) {
   const navigate = useNavigate();
   const t = useT();
@@ -67,17 +68,29 @@ function TripRow({ trip, onCancel }: { trip: TripRecord; onCancel: (t: TripRecor
   const drop = trip.drop.id === 'place-local-disposal' ? t('Within the city') : trip.drop.name;
 
   return (
-    <li className="bk">
+    <li className={`bk${tabOfTrip(trip) === 'Cancelled' ? ' bk--bad' : ''}`}>
       <Link className="bk__link" to={`/trips/${trip.id}`} aria-label={t('Booking from {from} to {to}, {status}', { from: trip.pickup.name, to: drop, status: t(tag) })}>
-        <span className="bk__top">
-          <span className="bk__when">{when ? `${formatDate(when)} · ${formatTime(when)}` : trip.date}</span>
-          <span className="bk__tag" style={{ color: chip.fg, background: chip.bg }}>
-            {t(tag)}
+        <span className="bk__head">
+          <span className="bk__top">
+            <span className="bk__when"><Icon name="calendar" size={13} />{when ? `${formatDate(when)} · ${formatTime(when)}` : trip.date}</span>
+            {/* White pill in the theme blue; its dot takes the status colour. */}
+            <span className="bk__tag" style={{ '--dot': chip.fg } as CSSProperties}>
+              {t(tag)}
+            </span>
           </span>
-        </span>
-        <span className="bk__route">
-          <span className="bk__from">{trip.pickup.name}</span>
-          <span className="bk__to">{drop}</span>
+          <span className="bk__route">
+            <span className="bk__from">
+              <small>{t('From')}</small>
+              <b>{trip.pickup.name}</b>
+            </span>
+            <span className="bk__road" aria-hidden="true">
+              <span><Icon name="car" size={13} /></span>
+            </span>
+            <span className="bk__to">
+              <small>{t('To')}</small>
+              <b>{drop}</b>
+            </span>
+          </span>
         </span>
         <span className="bk__foot">
           <img className="bk__art" src={tripCategoryPhoto(categories, trip)} alt="" width={52} height={34} loading="lazy" decoding="async" />
@@ -129,6 +142,8 @@ export function TripsPage() {
   const { trips, tripsLoading, tripsError, retryTrips, profile } = useCustomerData();
   const { openLoginModal } = useAuth();
   const [tab, setTab] = useState<TripTab>('Upcoming');
+  // Which way the tab highlight is travelling: its front edge leaves first.
+  const [slide, setSlide] = useState<'next' | 'back'>('next');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const [cancelTrip, setCancelTrip] = useState<TripRecord | null>(null);
@@ -180,7 +195,7 @@ export function TripsPage() {
       <div className="page page--bookings">
         <TourQuotes brand="people_taxi" />
         <div className="toolbar">
-          <div className="tabs tabs--trips" role="tablist" aria-label={tr('Trip status')}>
+          <div className="tabs tabs--trips" role="tablist" aria-label={tr('Trip status')} data-pos={TABS.indexOf(tab)} data-dir={slide}>
             {TABS.map((t) => (
               <button
                 key={t}
@@ -189,6 +204,7 @@ export function TripsPage() {
                 aria-selected={tab === t}
                 className="tab"
                 onClick={() => {
+                  if (t !== tab) setSlide(TABS.indexOf(t) > TABS.indexOf(tab) ? 'next' : 'back');
                   setTab(t);
                   setLimit(PAGE);
                 }}

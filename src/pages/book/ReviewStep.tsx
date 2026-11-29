@@ -5,7 +5,6 @@ import { useCustomerData } from '@/state/customer';
 import { createRideRequest } from '@core/services/rideService';
 import { breakupFromFare } from '@core/utils/fareBreakup';
 import { gstViewOfFare } from '@core/utils/gst';
-import { GstBreakdown } from '@/components/GstBreakdown';
 import { packageClock, packageDay, requestedTripDays } from '@core/utils/timePackages';
 import { scheduleProblem } from '@core/utils/bookingRules';
 import { formatDate, formatDistance, formatDuration, formatINR, formatTime, isValidEmail, isValidIndianMobile } from '@core/utils/format';
@@ -16,7 +15,6 @@ import { useBooking, useBookingQuote } from '@/state/Booking';
 import { useAuth } from '@/state/Auth';
 import { useOnline } from '@/lib/hooks';
 import { composeNotes, notesRoom } from '@/lib/notes';
-import { PolicyLinks } from '@/pages/PolicySections';
 import { categoryName, categoryPhoto } from '@/lib/categories';
 import { FareDialog } from './parts';
 import { payBookingOnline, usePaymentChoices } from '@/lib/onlinePayment';
@@ -310,15 +308,15 @@ export function ReviewStep() {
           </div>
           <dl className="cb-pass__stub">
             <div>
-              <dt>{t('Date')}</dt>
+              <dt><Icon name="calendar" size={11} />{t('Date')}</dt>
               <dd>{scheduledAt ? formatDate(scheduledAt) : '—'}</dd>
             </div>
             <div>
-              <dt>{t('Time')}</dt>
+              <dt><Icon name="clock" size={11} />{t('Time')}</dt>
               <dd>{scheduledAt ? formatTime(scheduledAt) : '—'}</dd>
             </div>
             <div>
-              <dt>{t('Cab')}</dt>
+              <dt><Icon name="car" size={11} />{t('Cab')}</dt>
               <dd>{categoryName(category)}</dd>
             </div>
           </dl>
@@ -404,7 +402,6 @@ export function ReviewStep() {
 
           {forOther ? (
             <div className="cb-other">
-              <PolicyLinks lead={t('Add another passenger’s mobile number only with their permission.')} ids={['privacy']} newTab />
               <div className={`cb-field${tried && !passengerName.trim() ? ' is-invalid' : ''}`}>
                 <label className="cb-field__label" htmlFor="booking-pax-name">{t('Passenger name')}</label>
                 <input id="booking-pax-name" className="cb-input" placeholder={t('Full name')} value={passengerName} onChange={(e) => update({ passengerName: e.target.value })} />
@@ -446,7 +443,6 @@ export function ReviewStep() {
                   <span className="cb-addon__price">+{formatINR(petCharge)}</span>
                 </label>
               ) : null}
-              <p className="cb__note">{t('Billed once per trip and reflected in your final invoice.')}</p>
             </section>
 
             <hr className="cb__rule" />
@@ -454,7 +450,6 @@ export function ReviewStep() {
         ) : null}
 
         <section className="cb__section" aria-label={t('Payment')}>
-          {gst ? <GstBreakdown view={gst} /> : null}
           <PaymentChoice choices={payChoices} value={payChoice.id} onChange={setPayPick} total={quote.total} disabled={submitting} />
 
           {applied ? (

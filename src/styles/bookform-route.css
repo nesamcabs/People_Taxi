@@ -48,6 +48,59 @@
   padding-left: 14px;
 }
 
+/* Pickup, every stop and drop: each pin takes the same 24px, so all the labels and place names start on one line.
+   A stop's pin is a small blue circle with its number. */
+html body .bf .bf-form .bf-route.bf-route--round .bf-pin.bf-pin--drop {
+  margin: 0 4px 0 3px;
+}
+html body .bf .bf-form .bf-route.bf-route--round .bf-pin.bf-pin--stop {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0 4px 0 0;
+  border: 0;
+  background: var(--bfx, #1665e8);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1;
+}
+/* The place name sits straight under its label. */
+html body .bf .bf-form .bf-route.bf-route--round .bf-field .bf-trigger {
+  padding-left: 0;
+}
+/* "Add stop": a small pill. The selector is long on purpose, to outrank the sizes in phone-fit.css. */
+html body .bf.bf.bf .bf-form .bf-route.bf-route--round .bf-route__tools .bf-round-stop-add.bf-round-stop-add {
+  position: relative;
+  min-height: 30px;
+  padding: 0 12px;
+  gap: 4px;
+  border-radius: 9px;
+  font-size: 0.8125rem;
+}
+html body .bf .bf-form .bf-route.bf-route--round .bf-route__tools .bf-round-stop-add svg {
+  width: 13px;
+  height: 13px;
+}
+/* The tap area stays finger-sized. */
+html body .bf .bf-form .bf-route.bf-route--round .bf-route__tools .bf-round-stop-add::before {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+/* A stop's delete button sits where pickup and drop have their location button. */
+html body .bf .bf-form .bf-route.bf-route--round > .bf-stop-field {
+  position: relative;
+}
+html body .bf .bf-form .bf-route.bf-route--round > .bf-stop-field .bf-stop-remove {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  translate: 0 -50%;
+}
+
 /* ── Multicity ── */
 .bf .bf-multicity .bf-section[aria-label='Route and stops'] {
   padding-left: 0;

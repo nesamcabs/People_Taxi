@@ -62,46 +62,53 @@ export function DriverCard({ trip, categories, actions = true }: { trip: TripRec
         {selfie && taken && !Number.isNaN(taken.getTime()) ? <small>{t('Selfie taken at {time}', { time: formatTime(taken) })}</small> : null}
       </header>
 
+      {/* The two photos the rider checks before getting in, side by side: who is driving, and the front of the cab. */}
+      <div className="dvc__shots">
+        <figure className="dvc__shot dvc__shot--face">
+          {face ? (
+            <a href={face} target="_blank" rel="noopener noreferrer" aria-label={t('Open driver photo')}>
+              <img src={face} alt={driver.name} onError={failed(face)} />
+            </a>
+          ) : (
+            <span className="dvc__initials" aria-hidden="true">
+              {initialsOf(driver.name)}
+            </span>
+          )}
+          <figcaption>{t(selfie ? 'Driver selfie' : 'Driver photo')}</figcaption>
+        </figure>
+        <figure className={`dvc__shot ${car ? 'is-photo' : 'is-art'}`}>
+          {car ? (
+            <a href={car} target="_blank" rel="noopener noreferrer" aria-label={t('Open cab photo')}>
+              <img src={car} alt={cabName} onError={failed(car)} />
+            </a>
+          ) : (
+            <img src={tripCategoryPhoto(categories, trip)} alt="" />
+          )}
+          <figcaption>{t(car ? 'Car front photo' : 'Cab')}</figcaption>
+        </figure>
+      </div>
+      {car ? null : <p className="dvc__wait">{t('Live cab photo appears after the driver’s pre-trip check.')}</p>}
+
       <div className="dvc__id">
-        {face ? (
-          <a className="dvc__face" href={face} target="_blank" rel="noopener noreferrer" aria-label={t('Open driver photo')}>
-            <img src={face} alt={driver.name} onError={failed(face)} />
-          </a>
-        ) : (
-          <span className="dvc__face dvc__face--initials" aria-hidden="true">
-            {initialsOf(driver.name)}
-          </span>
-        )}
         <div className="dvc__who">
-          <strong>{driver.name}</strong>
-          {driver.rating != null ? <span className="dvc__rating">★ {driver.rating.toFixed(1)}</span> : null}
+          <p>
+            <strong>{driver.name}</strong>
+            {driver.rating != null ? <span className="dvc__rating">★ {driver.rating.toFixed(1)}</span> : null}
+          </p>
+          <small>{cabName}</small>
           {phone ? (
             <a className="dvc__phone num" href={`tel:+91${phone}`}>
               {formatPhone(phone)}
             </a>
           ) : null}
         </div>
-      </div>
-
-      <figure className={`dvc__cab ${car ? 'is-photo' : 'is-art'}`}>
-        {car ? (
-          <a href={car} target="_blank" rel="noopener noreferrer" aria-label={t('Open cab photo')}>
-            <img src={car} alt={cabName} onError={failed(car)} />
-          </a>
-        ) : (
-          <img src={tripCategoryPhoto(categories, trip)} alt="" />
-        )}
         {driver.vehicleNumber ? (
           <span className="dvc__plate">
             <i aria-hidden="true">IND</i>
             <b>{driver.vehicleNumber}</b>
           </span>
         ) : null}
-        <figcaption>
-          <b>{cabName}</b>
-          {car ? null : <small>{t('Live cab photo appears after the driver’s pre-trip check.')}</small>}
-        </figcaption>
-      </figure>
+      </div>
 
       {!actions ? (
         <span className="dvc__end" aria-hidden="true" />

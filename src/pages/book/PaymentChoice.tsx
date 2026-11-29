@@ -18,9 +18,6 @@ function CalendarIcon() {
 function CoinsIcon() {
   return <svg {...svg}><ellipse cx="9" cy="7" rx="5.5" ry="2.5" /><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7" /><path d="M3.5 11v4c0 1.4 2.5 2.5 5.5 2.5 1.2 0 2.3-.2 3.2-.5" /><ellipse cx="16" cy="14" rx="5" ry="2.3" /><path d="M11 14v3.5c0 1.3 2.2 2.3 5 2.3s5-1 5-2.3V14" /></svg>;
 }
-function ShieldIcon() {
-  return <svg {...svg} width={20} height={20}><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z" /><path d="m9 12 2.2 2.2L15.5 10" /></svg>;
-}
 
 const ICONS: Record<PayChoiceId, () => ReactElement> = { later: CalendarIcon, part: CoinsIcon, full: CardIcon };
 
@@ -32,9 +29,7 @@ export function PaymentChoice({ choices, value, onChange, total, disabled }: { c
         <span className="pc__headicon" aria-hidden="true"><CardIcon /></span>
         <div className="pc__headtext">
           <h2 id="pc-title">{tr('Payment method')}</h2>
-          <p>{tr('Select your preferred mode of settlement.')}</p>
         </div>
-        <span className="pc__secure"><ShieldIcon />{tr('Secure')}</span>
       </header>
       <div className="pc__list" role="radiogroup" aria-labelledby="pc-title">
         {choices.map((c) => {

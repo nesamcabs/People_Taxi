@@ -68,6 +68,7 @@ export const TA_TRIPS: Record<string, string> = {
   'Payment received. Balance {amount}.': 'கட்டணம் பெறப்பட்டது. மீதம் {amount}.',
   'Your payment is being confirmed. It will show on the booking shortly.': 'உங்கள் கட்டணம் உறுதிசெய்யப்படுகிறது. விரைவில் முன்பதிவில் தெரியும்.',
   'Pay {amount} online': 'ஆன்லைனில் {amount} செலுத்துங்கள்',
+  'Pay online': 'ஆன்லைனில் செலுத்துங்கள்',
   'UPI, cards, net banking and wallets · Secured by Razorpay': 'UPI, கார்டுகள், நெட் பேங்கிங், வாலெட்கள் · Razorpay பாதுகாப்பு',
   'Payments & Refunds': 'கட்டணங்கள் & பணத்திருப்பம்',
   'Sign in to view payments': 'கட்டணங்களைப் பார்க்க உள்நுழையவும்',

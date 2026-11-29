@@ -1,4 +1,3 @@
-import { TripItinerary } from '@/shared/components/TripItinerary';
 // Live ride and trip details: map, status timeline, driver and vehicle, boarding code,
 // what to pay, support — then the receipt and rating once the trip is done. Everything
 // shown comes from the booking document and the driver's own live location; nothing is
@@ -10,14 +9,13 @@ import { useCustomerData } from '@core/context/CustomerData';
 import { cancellationQuote, subscribeToBoardingOtp, subscribeToBooking } from '@core/services/rideService';
 import { isLocalBooking } from '@core/utils/localTrip';
 import { getRoute } from '@core/services/geoService';
-import { PRESENCE_STALE_MS, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from '@core/config/constants';
+import { PRESENCE_STALE_MS, SUPPORT_PHONE } from '@core/config/constants';
 import { formatDate, formatDateTime, formatDistance, formatDuration, formatINR, formatTime, timeAgo } from '@core/utils/format';
 import { haversineKm, isValidLatLng } from '@core/utils/geo';
 import { describeError } from '@core/utils/retry';
 import { paymentLabel } from '@core/utils/tripView';
 import { Button, IconButton, Notice, PageLoader } from '@/components/ui';
 import { Icon } from '@/components/Icon';
-import { RoutePoints } from '@/components/RoutePoints';
 import { RouteMap } from '@/components/RouteMap';
 import { FareBreakdown } from '@/components/FareBreakdown';
 import { tripFareLines } from '@/lib/fareLines';
@@ -375,17 +373,6 @@ export function RidePage() {
     </section>
   ) : null;
 
-  const details = (
-    <details className="rd-more">
-      <summary>{t(trip.notes ? 'Addresses and instructions' : 'Addresses')}</summary>
-      <div>
-        <RoutePoints pickup={trip.pickup.name} drop={trip.drop.name} pickupAddress={trip.pickup.address} dropAddress={trip.drop.address} />
-        <TripItinerary trip={trip} />
-        {trip.notes ? <p className="rd-note">{t('Special instructions:')} {trip.notes}</p> : null}
-      </div>
-    </details>
-  );
-
   // Before the trip ends the fare is on the pass already; only the ways to pay are offered here.
   const payNow =
     !closed && phase !== 'completed' && trip.status !== 'Pending' && !isPaid(trip) ? (
@@ -472,43 +459,17 @@ export function RidePage() {
     </section>
   );
 
-  const actions = (
-    <section className="rcard rcard--actions" aria-labelledby="actions-h">
-      <header>
-        <h2 id="actions-h">{t('Assistance')}</h2>
-      </header>
+  // Cancel booking, the safety centre while the ride is tracked, and booking again afterwards. Share and support are not
+  // listed here; with nothing to offer, there is no block at all.
+  const actions = finished || tracking || canCancel ? (
+    <section className="rcard rcard--actions" aria-label={t('Assistance')}>
       {finished ? (
         <Button size="lg" block onClick={bookAgain}>
           {t(phase === 'completed' ? 'Rebook this journey' : 'Book another journey')}
         </Button>
       ) : null}
-      {/* One list: icon, label, arrow; Call support shows the number. Cancel sits apart, under the list, in red. */}
-      <ul className="assist">
-        {!finished ? (
-          <li>
-            <button type="button" className="assist__row" onClick={() => void doShare()}>
-              <span className="assist__icon" aria-hidden="true"><Icon name="share" size={17} /></span>
-              <span className="assist__label">{t('Share itinerary')}</span>
-              <Icon name="chevron-right" size={16} />
-            </button>
-          </li>
-        ) : null}
-        <li>
-          <Link className="assist__row" to={`/support?booking=${encodeURIComponent(trip.bookingId)}`}>
-            <span className="assist__icon" aria-hidden="true"><Icon name="support" size={17} /></span>
-            <span className="assist__label">{t('Get support')}</span>
-            <Icon name="chevron-right" size={16} />
-          </Link>
-        </li>
-        <li>
-          <a className="assist__row" href={`tel:${SUPPORT_PHONE}`}>
-            <span className="assist__icon" aria-hidden="true"><Icon name="phone" size={17} /></span>
-            <span className="assist__label">{t('Call support')}</span>
-            <span className="assist__value num">{SUPPORT_PHONE_DISPLAY}</span>
-            <Icon name="chevron-right" size={16} />
-          </a>
-        </li>
-        {tracking ? (
+      {tracking ? (
+        <ul className="assist">
           <li>
             <button type="button" className="assist__row is-danger" onClick={() => setShowSafety(true)}>
               <span className="assist__icon" aria-hidden="true"><Icon name="emergency" size={17} /></span>
@@ -516,15 +477,15 @@ export function RidePage() {
               <Icon name="chevron-right" size={16} />
             </button>
           </li>
-        ) : null}
-      </ul>
+        </ul>
+      ) : null}
       {canCancel ? (
         <button type="button" className="assist__cancel" onClick={() => setShowCancel(true)}>
           <Icon name="cancellation" size={16} /> {t('Cancel booking')}
         </button>
       ) : null}
     </section>
-  );
+  ) : null;
 
   // ── Local / Rental: one short, clean screen (Ola / Uber style) ──
   // Status first (finding your cab, or your driver with the OTP once a driver has accepted), then the trip, the map and help.
@@ -673,7 +634,7 @@ export function RidePage() {
         <div className="ride__main">
           {/* The booking at a glance: status, reference, route, and the trip facts on the stub */}
           <div className="dn">
-            <section className={`dn-card${closed ? ' dn-card--bad' : ''}`} aria-label={t('Booking summary')}>
+            <section className={`dn-card dn-card--pass${closed ? ' dn-card--bad' : ''}`} data-tone={closed ? 'bad' : phase === 'awaiting_review' ? 'wait' : 'ok'} aria-label={t('Booking summary')}>
               <div className="dn-card__top">
                 <div className="dn-card__head">
                   <img src="/brand/peopletaxi-transparent.webp" alt="People Taxi" width={92} height={30} />
@@ -702,22 +663,21 @@ export function RidePage() {
               </div>
               <dl className="dn-card__stub">
                 <div>
-                  <dt>{t('Pickup')}</dt>
-                  <dd className="num">{trip.scheduledAt ? `${formatDate(trip.scheduledAt)}, ${formatTime(trip.scheduledAt)}` : '—'}</dd>
+                  <dt><Icon name="calendar" size={16} />{t('Pickup')}</dt>
+                  <dd className="num">{trip.scheduledAt ? formatDate(trip.scheduledAt) : '—'}</dd>
+                  {trip.scheduledAt ? <dd className="rd-sub num">{formatTime(trip.scheduledAt)}</dd> : null}
                 </div>
                 <div>
-                  <dt>{t('Vehicle')}</dt>
+                  <dt><Icon name="car" size={16} />{t('Vehicle')}</dt>
                   <dd>{tripCategoryName(categories, trip)}</dd>
                 </div>
                 <div>
-                  <dt>{t('Service')}</dt>
-                  <dd>
-                    {t(trip.tripType)}
-                    {trip.distanceKm ? ` · ${formatDistance(trip.distanceKm)}` : ''}
-                  </dd>
+                  <dt><Icon name="route" size={16} />{t('Service')}</dt>
+                  <dd>{t(trip.tripType)}</dd>
+                  {trip.distanceKm ? <dd className="rd-sub num">{formatDistance(trip.distanceKm)}</dd> : null}
                 </div>
-                <div>
-                  <dt>{t(closed ? 'Booking fare' : 'Total payable')}</dt>
+                <div className="rd-fare">
+                  <dt><Icon name="wallet" size={16} />{t(closed ? 'Booking fare' : 'Total payable')}</dt>
                   <dd className="num">{formatINR(total)}</dd>
                   <dd className="rd-pay">{closed || isPaid(trip) ? t(paymentState) : trip.paid && trip.paid.totalPaid > 0 ? t('Balance {amount}', { amount: formatINR(due) }) : t(trip.paymentMethod === 'UPI' ? 'UPI to driver' : 'Cash to driver')}</dd>
                 </div>
@@ -751,15 +711,16 @@ export function RidePage() {
           {tracking && !driverLoc ? <p className="muted small">{t('Live location appears once your driver’s app shares it.')}</p> : null}
 
           {((phase === 'driver_assigned' || phase === 'driver_en_route' || phase === 'driver_arrived') && trip.driver) || (otp && !closed && phase !== 'completed' && phase !== 'in_trip') ? (
-            <div className={`otp-card ${phase === 'driver_arrived' ? 'is-arrived' : ''}`}>
-              <div>
+            <div className={`rd-otp ${phase === 'driver_arrived' ? 'is-arrived' : ''}`}>
+              <span className="rd-otp__badge" aria-hidden="true"><Icon name="shield-check" size={17} /></span>
+              <div className="rd-otp__text">
                 <strong>{t(phase === 'driver_arrived' ? 'Share your boarding OTP to start' : 'Boarding OTP')}</strong>
                 <small>
-                  {phase === 'driver_arrived' ? t('Meet your driver at {place}. Only share the code once you’re in the car.', { place: trip.pickup.name }) : t('Share it with your driver only after you board the cab.')}
+                  {phase === 'driver_arrived' ? t('Meet your driver at {place}. Only share the code once you’re in the car.', { place: trip.pickup.name }) : t('Share only after you board the cab')}
                 </small>
               </div>
-              <span className="otp-card__code num" aria-label={`${t('Ride code')} ${otp ? otp.split('').join(' ') : t('unavailable')}`}>
-                {otp ?? '····'}
+              <span className="rd-otp__code num" role="img" aria-label={`${t('Ride code')} ${otp ? otp.split('').join(' ') : t('unavailable')}`}>
+                {(otp ?? '····').split('').map((digit, i) => <b key={i} aria-hidden="true">{digit}</b>)}
               </span>
             </div>
           ) : null}
@@ -798,7 +759,6 @@ export function RidePage() {
           ) : null}
 
           {mapCard}
-          {details}
         </div>
 
         <aside className="ride__side" aria-label={t('Fare, payment and actions')}>

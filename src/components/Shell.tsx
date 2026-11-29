@@ -13,7 +13,7 @@ import { Icon } from './Icon';
 import { BrandIcon } from './BrandIcon';
 import { SERVICE_BAR, isBarActive, useActiveService, type BarId } from './serviceBar';
 import { RideBanner } from './RideBanner';
-import { BellRingIcon, BookingCarIcon, MenuIcon, SupportChatIcon } from './HeaderIcons';
+import { BellRingIcon, BookingIcon, MenuIcon, SupportChatIcon } from './HeaderIcons';
 import { RouteErrorBoundary } from '@/shared/components/RouteErrorBoundary';
 import { SideDrawer } from './SideDrawer';
 import { HeaderNotice } from './HeaderNotice';
@@ -52,7 +52,7 @@ const TOP_NAV: readonly TopNavItem[] = [
   { to: '/notifications', label: msg('Notifications'), short: msg('Alerts') },
 ];
 function TopNavIcon({ to }: { to: string }) {
-  if (to === '/trips') return <BookingCarIcon size={28} />;
+  if (to === '/trips') return <BookingIcon size={28} />;
   if (to === '/notifications') return <BellRingIcon size={28} />;
   if (to === '/offers') return <BrandIcon name="offers" size={26} />;
   return <Icon name="car" size={20} />;
@@ -646,7 +646,7 @@ export function Shell() {
                 aria-label={t('My trips')}
                 title={t('My trips')}
               >
-                <BookingCarIcon size={32} />
+                <BookingIcon size={32} />
               </NavLink>
               {!profile ? (
                 <Button

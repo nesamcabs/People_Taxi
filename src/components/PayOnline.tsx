@@ -7,6 +7,7 @@ import { COMPANY_NAME } from '@core/config/constants';
 import { createBookingPayment, getPaymentOptions, paymentErrorText, verifyBookingPayment } from '@core/services/paymentService';
 import { formatINR } from '@core/utils/format';
 import { Button, Notice } from '@/components/ui';
+import { Icon } from '@/components/Icon';
 import { useAuth } from '@/state/Auth';
 import { amountDue } from '@/lib/tripMoney';
 import { brandColor, openCheckout } from '@/lib/razorpayCheckout';
@@ -65,10 +66,24 @@ export function PayOnline({ trip, compact = false }: { trip: TripRecord; compact
 
   return (
     <div className={`pay-online ${compact ? 'pay-online--compact' : ''}`}>
-      <Button size={compact ? 'sm' : 'md'} block={!compact} loading={busy} onClick={() => void pay()} icon="wallet">
-        {t('Pay {amount} online', { amount: formatINR(due) })}
-      </Button>
-      {compact ? null : <p className="pay-online__fine">{t('UPI, cards, net banking and wallets · Secured by Razorpay')}</p>}
+      {compact ? (
+        <Button size="sm" loading={busy} onClick={() => void pay()} icon="wallet">
+          {t('Pay {amount} online', { amount: formatINR(due) })}
+        </Button>
+      ) : (
+        // The full button: a wallet badge, the words, and the amount on its own white ticket.
+        <Button block className="pay-key" loading={busy} onClick={() => void pay()} aria-label={t('Pay {amount} online', { amount: formatINR(due) })}>
+          {busy ? null : <span className="pay-key__badge" aria-hidden="true"><Icon name="wallet" size={18} /></span>}
+          <span className="pay-key__label">{t('Pay online')}</span>
+          <span className="pay-key__amount num">{formatINR(due)}</span>
+        </Button>
+      )}
+      {compact ? null : (
+        <p className="pay-online__fine">
+          <Icon name="shield-check" size={14} />
+          <span>{t('UPI, cards, net banking and wallets · Secured by Razorpay')}</span>
+        </p>
+      )}
       {note ? <Notice tone={note.tone}>{t(note.text)}</Notice> : null}
     </div>
   );

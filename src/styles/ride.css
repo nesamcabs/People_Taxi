@@ -167,40 +167,6 @@
   font-weight: 600;
 }
 
-.otp-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-  padding: 16px 20px;
-  border: 2px dashed var(--sun);
-  border-radius: var(--r-lg);
-  background: var(--sun-soft);
-}
-.otp-card > div {
-  display: grid;
-  flex: 1 1 200px;
-  gap: 2px;
-  min-width: 0;
-}
-.otp-card small {
-  color: var(--muted);
-}
-.otp-card.is-arrived {
-  border-style: solid;
-  box-shadow: 0 0 0 5px rgb(255 197 61 / 0.35);
-}
-.otp-card__code {
-  padding: 10px 18px;
-  border-radius: var(--r-md);
-  background: var(--ink);
-  color: var(--sun);
-  font-size: 1.75rem;
-  font-weight: 900;
-  letter-spacing: 0.2em;
-}
-
 .plate {
   padding: 6px 14px;
   border: 2px solid var(--ink);

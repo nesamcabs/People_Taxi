@@ -812,9 +812,6 @@ html body .cb .pc__head { display: grid; grid-template-columns: minmax(0, 1fr) a
 html body .cb .pc__headicon { display: none; }
 html body .cb .pc__headtext { display: contents; }
 html body .cb .pc__headtext h2 { grid-column: 1; grid-row: 1; margin: 0; }
-html body .cb .pc__headtext p { grid-column: 1 / -1; grid-row: 2; margin: 2px 0 0; color: #7b879d; font-size: .72rem; }
-html body .cb .pc__secure { grid-column: 2; grid-row: 1; gap: 4px; padding: 2px 8px; border: 1px solid #b7e4c7; border-radius: 6px; font-size: .6rem; letter-spacing: .07em; text-transform: uppercase; }
-html body .cb .pc__secure svg { width: 12px; height: 12px; }
 html body .cb .pc__list { gap: 8px; padding-top: 12px; }
 html body .cb .pc__opt { padding: 12px; border-radius: 12px; box-shadow: none; }
 html body .cb .pc__opt.is-on { border-color: var(--cb-ink); background: #f7f8fc; box-shadow: none; }
@@ -869,32 +866,58 @@ html body .cb .cb-confirm { flex: 0 1 auto; }
   html body .cb .cb-confirm__arrow { display: none; }
 }
 
-/* ── Booking summary: a boarding pass in the site's blue ── */
-.cb-pass { flex: none; border-radius: 20px; filter: drop-shadow(0 14px 18px rgb(22 101 232 / .24)); }
+/* ── Booking summary: a small boarding pass, in the same language as the one on Booking details ──
+   Navy-to-blue top (wordmark, a small "Booking summary" tag, From → To along a road that flows towards the
+   destination), a tear line, then date, time and cab side by side. */
+.cb-pass { flex: none; border-radius: 18px; filter: drop-shadow(0 8px 11px rgb(13 58 168 / .2)); }
 .cb-pass__top {
-  position: relative; overflow: hidden; padding: 14px 16px 16px; border-radius: 20px 20px 0 0; color: #fff;
-  background: radial-gradient(90% 120% at 100% 0, rgb(255 255 255 / .22), transparent 60%), linear-gradient(135deg, #2a7bff 0%, var(--brand, #1665e8) 50%, #0d3aa8 100%);
+  position: relative; overflow: hidden; isolation: isolate; padding: 8px 10px 9px; border-radius: 18px 18px 0 0; color: #fff;
+  background: radial-gradient(70% 90% at 100% 0, rgb(96 165 250 / .5), transparent 70%), linear-gradient(135deg, #0a1b45 0%, #113a8c 50%, #1665e8 100%);
 }
-.cb-pass__head { display: flex; align-items: center; gap: 8px; font-size: .64rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
-.cb-pass__head img { width: 28px; height: 28px; padding: 2px; border-radius: 8px; background: #fff; object-fit: contain; }
-.cb-pass__route { display: grid; grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 12px; }
+/* A faint dotted "map" behind it. */
+.cb-pass__top::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(rgb(255 255 255 / .18) 1px, transparent 1.6px) 0 0 / 13px 13px;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 75%); mask-image: linear-gradient(180deg, #000, transparent 75%);
+}
+.cb-pass__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cb-pass__head img { width: auto; height: 22px; padding: 2px 8px; border-radius: 7px; background: #fff; object-fit: contain; }
+.cb-pass__head span { padding: 2px 9px; border: 1px solid rgb(255 255 255 / .3); border-radius: 999px; background: rgb(255 255 255 / .12); font-size: .52rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+.cb-pass__route { display: grid; grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr); align-items: center; gap: 6px; margin-top: 7px; }
 .cb-pass__route p { margin: 0; min-width: 0; }
 .cb-pass__route p:last-child { text-align: right; }
-.cb-pass__route small { display: block; color: rgb(255 255 255 / .75); font-size: .58rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.cb-pass__route strong { display: block; font-size: 1.02rem; font-weight: 900; line-height: 1.25; overflow-wrap: break-word; }
-.cb-pass__line { position: relative; display: grid; place-items: center; height: 30px; }
-.cb-pass__line::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed rgb(255 255 255 / .6); }
-.cb-pass__line > span { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--brand, #1665e8); }
-.cb-pass__stub {
-  position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0; margin: 0; padding: 12px 6px 13px;
-  border-radius: 0 0 20px 20px; border-top: 2px dashed #c5d4f0;
-  /* a half-round notch on each side of the tear line */
-  background: radial-gradient(circle at 0 0, transparent 8px, #fff 9px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 8px, #fff 9px) right / 51% 100% no-repeat;
+.cb-pass__route small { display: block; color: rgb(255 255 255 / .68); font-size: .5rem; font-weight: 900; letter-spacing: .14em; line-height: 1.5; text-transform: uppercase; }
+.cb-pass__route strong { display: block; font-size: clamp(.78rem, 3.6vw, .94rem); font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; }
+.cb-pass__line { position: relative; display: grid; place-items: center; height: 24px; }
+.cb-pass__line::before { content: ''; position: absolute; left: 7px; right: 7px; top: 50%; height: 2px; margin-top: -1px; background: repeating-linear-gradient(90deg, rgb(255 255 255 / .8) 0 5px, transparent 5px 9px); }
+/* Green dot where the trip starts, red where it ends. */
+.cb-pass__line::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 7px; margin-top: -3.5px;
+  background: radial-gradient(circle, #34d399 3px, transparent 3.5px) left / 7px 7px no-repeat, radial-gradient(circle, #fb7185 3px, transparent 3.5px) right / 7px 7px no-repeat;
 }
-.cb-pass__stub > div { min-width: 0; padding: 0 10px; text-align: center; }
-.cb-pass__stub > div + div { border-left: 1px solid #e3eaf7; }
-.cb-pass__stub dt { color: #7b879d; font-size: .56rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
-.cb-pass__stub dd { margin: 2px 0 0; color: #0f1f3d; font-size: .8rem; font-weight: 900; line-height: 1.25; }
+.cb-pass__line > span { position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--brand, #1665e8); box-shadow: 0 0 0 3px rgb(255 255 255 / .2); }
+.cb-pass__stub {
+  position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0; margin: 0; padding: 6px 4px 7px;
+  border-radius: 0 0 18px 18px; border-top: 2px dashed #bcd0f5;
+  /* a half-round notch on each side of the tear line */
+  background: radial-gradient(circle at 0 0, transparent 8px, #fff 8.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 0, transparent 8px, #fff 8.5px) right / 51% 100% no-repeat;
+}
+.cb-pass__stub > div { min-width: 0; padding: 0 9px; text-align: center; }
+.cb-pass__stub > div + div { border-left: 1px dashed #d6e0f3; }
+.cb-pass__stub dt { display: flex; align-items: center; justify-content: center; gap: 4px; color: #6b7894; font-size: .5rem; font-weight: 900; letter-spacing: .13em; line-height: 1.6; text-transform: uppercase; }
+.cb-pass__stub dt > .icon { color: var(--brand, #1665e8); }
+.cb-pass__stub dd { margin: 0; color: #0f1f3d; font-size: clamp(.7rem, 3.2vw, .78rem); font-weight: 900; line-height: 1.3; }
+@media (max-width: 359.98px) {
+  .cb-pass__route { grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); gap: 4px; }
+  .cb-pass__line::after { display: none; }
+  .cb-pass__stub > div { padding: 0 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cb-pass__line::before { animation: cb-road .9s linear infinite; }
+  .cb-pass__line > span { animation: cb-bob 1.8s ease-in-out infinite; }
+}
+@keyframes cb-road { to { background-position: 9px 0; } }
+@keyframes cb-bob { 0%, 100% { translate: -2px 0; } 50% { translate: 2px 0; } }
 
 /* The rest of the page in the same theme blue (it was navy and gold) */
 html body .cb { --cb-gold: var(--brand, #1665e8); }
@@ -907,9 +930,188 @@ html body .cb input.cb-tick:checked { border-color: var(--brand, #1665e8); backg
 html body .cb .cb-coupon__btn { border-color: var(--brand, #1665e8); color: var(--brand, #1665e8); }
 /* No site header on this step: start just below any notch */
 html body .flow-page--review .cb__wrap { padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
-/* Wordmark on a white chip at the left, the label at the right */
-.cb-pass__head { justify-content: space-between; }
-.cb-pass__head img { width: auto; height: 30px; padding: 3px 10px; border-radius: 9px; }
-/* Long place names stay whole: a narrower line between them and a size that fits */
-.cb-pass__route { grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); gap: 6px; align-items: end; }
-.cb-pass__route strong { font-size: clamp(.78rem, 4.1vw, 1.02rem); }
+
+/* ── The confirm bar, in the theme blue: the agreement line, then the total on its own ticket across the bar, and under it
+   a square Back beside one wide Confirm button with arrows that run forward.
+   The selectors are long on purpose: they settle the earlier bar rules, including their phone sizes. */
+html body .cb .cb-bar { border-top: 0; border-radius: 18px 18px 0 0; background: #fff; box-shadow: 0 -10px 26px -10px rgb(22 101 232 / .35); }
+html body .cb .cb-bar .cb-bar__in { gap: 6px; padding: 6px 10px 9px; }
+
+/* The agreement: a plain line with a square tick box; green once ticked, red if it was missed. */
+html body .cb .cb-bar .cb-terms { padding: 0 4px; border: 1px solid transparent; border-radius: 10px; background: transparent; }
+html body .cb .cb-bar .cb-terms.is-on { background: #f1fbf5; }
+html body .cb .cb-bar .cb-terms.is-error { border-color: #f0aaaa; background: var(--danger-soft, #fef1f0); }
+/* On a very narrow screen the agreement takes a second line instead of being cut off. */
+html body .cb .cb-bar .cb-terms__row { justify-content: center; min-height: 28px; white-space: normal; text-wrap: pretty; }
+html body .cb .cb-bar .cb-terms__row input.cb-tick { width: 17px; height: 17px; border-radius: 6px; }
+html body .cb .cb-bar .cb-terms input.cb-tick:checked { border-color: #16a34a; background-color: #16a34a; }
+
+html body .cb .cb-bar .cb-bar__row { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: 'total total' 'back confirm'; align-items: center; gap: 7px; }
+
+/* The total: a soft blue ticket with a bite out of each end; the label on the left, the amount on the right. */
+html body .cb .cb-bar .cb-total {
+  grid-area: total; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: 34px; padding: 0 18px;
+  border: 0; border-radius: 11px; color: var(--brand, #1665e8); text-align: left;
+  background: radial-gradient(circle at 0 50%, transparent 7px, #eaf2ff 7.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 7px, #eaf2ff 7.5px) right / 51% 100% no-repeat;
+}
+/* A dashed line leads the eye from the label to the amount. */
+html body .cb .cb-bar .cb-total::before { content: ''; order: 2; flex: 1 1 auto; border-top: 2px dashed #b6ccf8; }
+html body .cb .cb-bar .cb-total small { order: 1; gap: 5px; color: #3d517c; font-size: .56rem; font-weight: 900; letter-spacing: .11em; }
+html body .cb .cb-bar .cb-total small .icon { color: var(--brand, #1665e8); }
+html body .cb .cb-bar .cb-total strong { order: 3; font-size: 1.18rem; font-weight: 900; white-space: nowrap; }
+
+/* Back: a square key outlined in the theme blue. */
+html body .cb .cb-bar .cb-iconbtn { grid-area: back; width: 44px; height: 44px; border: 1.5px solid #bcd2fb; border-radius: 13px; background: #fff; color: var(--brand, #1665e8); }
+html body .cb .cb-bar .cb-iconbtn:hover { border-color: var(--brand, #1665e8); background: #eef4ff; }
+
+/* Confirm: one wide button in the theme blue, its words in the middle and three arrows running forward at the end. */
+html body .cb .cb-bar .cb-confirm {
+  grid-area: confirm; justify-content: center; gap: 8px; width: 100%; min-width: 0; height: auto; min-height: 44px; padding: 0 46px; border-radius: 13px;
+  background: linear-gradient(135deg, #2a7bff 0%, var(--brand, #1665e8) 55%, #0f52c4 100%); box-shadow: 0 9px 16px -9px rgb(22 101 232 / .9);
+  color: #fff; font-size: .95rem; font-weight: 900; letter-spacing: .02em; line-height: 1.25; white-space: normal; text-align: center;
+}
+html body .cb .cb-bar .cb-confirm__arrow { position: absolute; right: 12px; top: 50%; display: flex; gap: 0; translate: 0 -50%; animation: none; }
+html body .cb .cb-bar .cb-confirm__arrow > .icon { display: none !important; }
+html body .cb .cb-bar .cb-confirm__arrow::before,
+html body .cb .cb-bar .cb-confirm__arrow::after,
+html body .cb .cb-bar .cb-confirm > span:not(.cb-confirm__spin):not(.cb-confirm__arrow)::after {
+  content: ''; width: 7px; height: 7px; border-top: 2.5px solid #fff; border-right: 2.5px solid #fff; rotate: 45deg; opacity: .35;
+}
+/* The first of the three arrows sits just before the other two. */
+html body .cb .cb-bar .cb-confirm > span:not(.cb-confirm__spin):not(.cb-confirm__arrow)::after { position: absolute; right: 27px; top: calc(50% - 4.5px); box-sizing: border-box; width: 9px; height: 9px; }
+html body .cb .cb-bar .cb-confirm__arrow::before,
+html body .cb .cb-bar .cb-confirm__arrow::after { box-sizing: border-box; width: 9px; height: 9px; }
+html body .cb .cb-bar .cb-confirm__arrow::after { margin-left: -2px; }
+html body .cb .cb-bar .cb-confirm__arrow::before { margin-right: -1px; }
+html body .cb .cb-bar .cb-confirm__spin { flex: none; }
+
+html body .cb .cb-bar .cb-total:focus-visible,
+html body .cb .cb-bar .cb-iconbtn:focus-visible { outline: 2px solid var(--brand, #1665e8); outline-offset: 2px; }
+html body .cb .cb-bar .cb-confirm:focus-visible { outline: 2px solid #fcd34d; outline-offset: -5px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html body .cb .cb-bar .cb-confirm:not(:disabled) > span:not(.cb-confirm__spin):not(.cb-confirm__arrow)::after { animation: cb-run 1.2s ease-in-out infinite; }
+  html body .cb .cb-bar .cb-confirm:not(:disabled) .cb-confirm__arrow::before { animation: cb-run 1.2s ease-in-out .18s infinite; }
+  html body .cb .cb-bar .cb-confirm:not(:disabled) .cb-confirm__arrow::after { animation: cb-run 1.2s ease-in-out .36s infinite; }
+}
+@keyframes cb-run { 0%, 70%, 100% { opacity: .35; } 35% { opacity: 1; } }
+
+/* Computers: back to one row. */
+@media (min-width: 1000px) {
+  html body .cb .cb-bar { border-radius: 0; }
+  html body .cb .cb-bar .cb-bar__row { grid-template-columns: 44px 250px 280px; grid-template-areas: 'back total confirm'; gap: 12px; }
+  html body .cb .cb-bar .cb-total { height: 44px; }
+}
+
+/* ── The form: everything centred ──
+   Each section is a white card with its title in the middle between two fine rules that end in a blue dot (as on Booking
+   details). Every field is a rounded box with its label on the top edge and its value centred inside.
+   The selectors start with html body .cb so they settle the earlier "booking sheet" rules above. */
+html body .cb .cb__section { padding: 0 10px 8px; border: 1px solid #dde7fb; border-radius: 15px; text-align: center; box-shadow: 0 10px 20px -18px rgb(13 45 110 / .55); }
+
+/* Titles */
+html body .cb .cb__h2,
+html body .cb .cb__section--addons .cb__h2,
+html body .cb .pc__headtext h2 {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 7px 0 5px; border: 0; background: none;
+  color: var(--cb-ink); font-size: .62rem; font-weight: 900; letter-spacing: .14em; line-height: 1.5; text-align: center; text-transform: uppercase;
+}
+html body .cb .cb__h2::before, html body .cb .cb__h2::after,
+html body .cb .pc__headtext h2::before, html body .cb .pc__headtext h2::after {
+  content: ''; position: static; flex: 1 1 14px; max-width: 44px; width: auto; height: 5px; border-radius: 0;
+  background: radial-gradient(circle, var(--brand, #1665e8) 2px, transparent 2.6px) right / 5px 5px no-repeat, linear-gradient(90deg, transparent, #9dbbf5) center / 100% 1px no-repeat;
+}
+html body .cb .cb__h2::after,
+html body .cb .pc__headtext h2::after { transform: scaleX(-1); }
+
+/* Field boxes: the label is a small blue tag on the top edge. */
+html body .cb .cb-field,
+html body .cb .cb-phone__cell {
+  position: relative; display: grid; justify-items: stretch; margin: 7px 0 0; padding: 6px 9px 1px; border: 1.5px solid #d9e4fb; border-radius: 11px;
+  background: linear-gradient(180deg, #fff, #f8faff); box-shadow: none; text-align: center; transition: border-color .15s ease, box-shadow .15s ease;
+}
+html body .cb .cb-field__label {
+  position: absolute; top: -7px; left: 50%; max-width: calc(100% - 12px); overflow: hidden; padding: 0 8px; border-radius: 999px; translate: -50% 0;
+  background: #e8f0ff; color: #1b47a8; font-size: .48rem; font-weight: 900; letter-spacing: .1em; line-height: 1.6; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap;
+}
+html body .cb .cb-input,
+html body .cb .cb-phone__code select { width: 100%; height: 26px; text-align: center; text-overflow: ellipsis; font-size: .84rem; font-weight: 800; }
+html body .cb .cb-field:focus-within,
+html body .cb .cb-phone__cell:focus-within { border-color: var(--brand, #1665e8); box-shadow: 0 0 0 3px rgb(22 101 232 / .14); }
+html body .cb .cb-field.is-invalid,
+html body .cb .cb-field.is-invalid .cb-phone__cell--num { border-color: var(--danger, #d92d20); box-shadow: 0 0 0 3px rgb(217 45 32 / .12); }
+html body .cb .cb-field.is-invalid > .cb-field__label,
+html body .cb .cb-field.is-invalid .cb-phone__cell--num .cb-field__label { background: #fdeceb; color: #b42318; }
+html body .cb .cb-field__hint { margin: 2px 0 3px; font-size: .68rem; }
+
+/* Code and number are two boxes side by side; the row around them is no box of its own. */
+html body .cb .cb-field:has(.cb-phone) { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html body .cb .cb-phone { grid-template-columns: 84px minmax(0, 1fr); gap: 7px; }
+html body .cb .cb-phone__sep { display: none; }
+html body .cb .cb-phone__code { justify-content: center; width: 100%; }
+/* The code box is narrow, so it keeps almost no side padding: even a four-digit code is shown whole. */
+html body .cb .cb-phone__cell--code { padding-inline: 3px; }
+html body .cb .cb-phone__code select { padding: 0 15px 0 5px; text-align-last: center; text-overflow: clip; font-size: .84rem; }
+html body .cb .cb-phone__code .icon { right: 1px; }
+
+html body .cb .cb-error { justify-content: center; margin: 6px 0 0; text-align: center; }
+
+/* "Booking for someone else": the question in the middle, its switch under it. */
+html body .cb .cb-switch-row {
+  display: grid; justify-content: stretch; justify-items: center; gap: 3px; min-height: 0; margin-top: 6px; padding: 5px 8px 6px; border: 1.5px dashed #c6d6f8; border-radius: 11px;
+  background: #f6f9ff; font-size: .72rem; font-weight: 800; text-align: center;
+}
+html body .cb .cb-switch-row .cb-switch { width: 38px; height: 22px; }
+html body .cb .cb-switch-row .cb-switch__thumb { width: 18px; height: 18px; }
+html body .cb .cb-switch-row .cb-switch[aria-checked='true'] .cb-switch__thumb { transform: translateX(16px); }
+html body .cb .cb-switch[aria-checked='true'] { background: var(--brand, #1665e8); }
+html body .cb .cb-other { gap: 2px; padding: 0; border: 0; }
+html body .cb .cb-other .policy-links { justify-content: center; margin: 8px 0 0; padding: 0; text-align: center; }
+
+/* Optional services: switch, name and price together in the middle of their box. */
+html body .cb .cb__section--addons { gap: 0; padding-bottom: 8px; }
+html body .cb .cb-addon,
+html body .cb .cb-addon:hover,
+html body .cb .cb-addon:has(.cb-mini:checked) {
+  justify-content: center; gap: 8px; min-height: 36px; margin-top: 1px; padding: 3px 8px; border: 1.5px solid #d9e4fb; border-radius: 11px; background: linear-gradient(180deg, #fff, #f8faff);
+}
+html body .cb .cb-addon + .cb-addon { margin-top: 5px; }
+html body .cb .cb-addon:has(.cb-mini:checked) { border-color: var(--brand, #1665e8); background: #eef4ff; }
+html body .cb .cb-addon__name { flex: 0 1 auto; font-size: .76rem; text-align: center; }
+html body .cb .cb-addon__price { margin: 0; padding: 0 9px; border-radius: 999px; background: #e8f0ff; color: #0d3aa8; font-size: .72rem; }
+html body .cb input.cb-mini:checked { background: var(--brand, #1665e8); }
+html body .cb .cb__section--addons .cb__note { margin-top: 7px; font-size: .66rem; text-align: center; }
+
+/* Payment method: its title in the middle, like the others. */
+html body .cb .pc__head { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 0; padding: 0; border: 0; background: none; text-align: center; }
+html body .cb .pc__head::before { content: none; }
+html body .cb .pc__headtext h2 { align-self: stretch; }
+html body .cb .pc__list { gap: 6px; padding-top: 0; }
+/* Each way to pay: its words in the middle, the radio dot in the corner, the amount under the words. */
+html body .cb .pc__opt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 28px 6px; border-radius: 12px; text-align: center; }
+html body .cb .pc__opt.is-on { border-color: var(--brand, #1665e8); background: linear-gradient(180deg, #f5f8ff, #e9f1ff); box-shadow: 0 0 0 3px rgb(22 101 232 / .13); }
+html body .cb .pc__opt .pc__dot { position: absolute; top: 7px; left: 8px; width: 15px; height: 15px; }
+html body .cb .pc__opt.is-on .pc__dot { border-color: var(--brand, #1665e8); background: radial-gradient(circle, var(--brand, #1665e8) 0 46%, #fff 50%); }
+html body .cb .pc__text { justify-items: center; gap: 0; }
+html body .cb .pc__text strong { justify-content: center; gap: 1px 7px; font-size: .76rem; line-height: 1.35; }
+html body .cb .pc__badge { gap: 3px; padding: 0 7px; font-size: .56rem; line-height: 1.7; }
+html body .cb .pc__badge svg { width: 9px; height: 9px; }
+html body .cb .pc__text small { font-size: .62rem; line-height: 1.35; }
+html body .cb .pc__pill { padding: 0 12px; border-radius: 999px; background: #fff; color: #0d3aa8; font-size: .74rem; line-height: 1.6; box-shadow: 0 0 0 1px #cfdefc; }
+html body .cb .pc__amt { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px #cfdefc; text-align: center; }
+html body .cb .pc__amt small { font-size: .56rem; }
+html body .cb .pc__amt strong { color: #0d3aa8; font-size: .8rem; line-height: 1.6; }
+
+/* Promotional code */
+html body .cb .cb-coupon { gap: 8px; margin: 7px 0 0; padding: 2px 4px 2px 10px; border: 1.5px dashed #b9ccf3; border-radius: 999px; background: #f8faff; }
+html body .cb .cb-coupon__icon { color: var(--brand, #1665e8); }
+html body .cb .cb-coupon__input,
+html body .cb .cb-coupon__applied { min-width: 0; text-align: center; }
+html body .cb .cb-coupon__btn { padding: 4px 13px; border-color: var(--brand, #1665e8); border-radius: 999px; color: var(--brand, #1665e8); font-size: .72rem; }
+html body .cb .cb-coupon .cb-coupon__input { height: 26px; font-size: .76rem; }
+html body .cb .cb__notes { justify-items: center; padding: 8px 0 0; }
+html body .cb .cb-pkgline { text-align: center; }
+@media (max-width: 359.98px) {
+  html body .cb .cb-phone { grid-template-columns: 78px minmax(0, 1fr); gap: 6px; }
+  html body .cb .cb-input { font-size: .78rem; }
+}

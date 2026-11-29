@@ -365,9 +365,11 @@ export function BookingForm({
     const id = `bf-stop-${index}`;
     return (
       <div className="bf-field bf-stop-field" key={index === 'new' ? 'new-stop' : `${stop?.id}-${index}`} data-pf-anchor>
+        <span className="bf-pin bf-pin--stop" aria-hidden="true">{n}</span>
         <div className="bf-field__main">
           <label className="bf-label" id={`${id}-label`} htmlFor={`${id}-input`}>{t('Stop {n}', { n })}</label>
-          <PlaceField inputId={`${id}-input`} inputClassName="bf-trigger" value={stop} config={{ ...stopConfig(t('Stop {n}', { n })), placeholder: t('Add an itinerary stop') }} saved={savedPlaces} recent={recent} onSelect={(place) => putStop(index, place)} />
+          {/* No locate button in a stop row: the delete button has that place (the search page still offers the current location). */}
+          <PlaceField showLocate={false} inputId={`${id}-input`} inputClassName="bf-trigger" value={stop} config={{ ...stopConfig(t('Stop {n}', { n })), placeholder: t('Add an itinerary stop') }} saved={savedPlaces} recent={recent} onSelect={(place) => putStop(index, place)} />
         </div>
         <button type="button" className="bf-stop-remove" aria-label={t('Delete stop {n}', { n })} title={t('Delete stop {n}', { n })} onClick={() => (index === 'new' ? setAddingStop(false) : update((d) => ({ stops: d.stops.filter((_, i) => i !== index) })))}><Icon name="trash" size={17} /></button>
       </div>
