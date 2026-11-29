@@ -220,3 +220,114 @@ html body .fare .fare__hero-badge svg { width: 16px; height: 16px; color: #22c55
 .gstbox dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
 .gstbox .gstbox__total { border-top: 1px dashed var(--line-strong, #cbd5e1); }
 .gstbox p { margin: 4px 0 0; color: #64748b; font-size: .74rem; font-weight: 600; line-height: 1.5; }
+
+/* ── Fare popup: bright theme blue ───────────────────────────────────────────────────────────────────────────────
+   Only inside the popup (.fare-sheet); the invoice on the ride page keeps the ticket above. The total sits on a white
+   plate inside a blue card; each fare line is its own numbered card; GST is figures side by side; and the extra
+   charges are a grid of small cards. The selectors are long on purpose: they settle the ticket rules above. */
+
+/* Heading: small capitals between two fine rules that end in a blue dot. */
+html body .dialog.fare-sheet .dialog__head > div > * {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; color: #0f1f3d; font-size: .7rem; font-weight: 900; letter-spacing: .11em; line-height: 1.5; text-transform: uppercase;
+}
+html body .dialog.fare-sheet .dialog__head > div > *::before,
+html body .dialog.fare-sheet .dialog__head > div > *::after {
+  content: ''; flex: 0 1 18px; height: 5px;
+  background: radial-gradient(circle, var(--brand, #1665e8) 2px, transparent 2.6px) right / 5px 5px no-repeat, linear-gradient(90deg, transparent, #9dbbf5) center / 100% 1px no-repeat;
+}
+html body .dialog.fare-sheet .dialog__head > div > *::after { transform: scaleX(-1); }
+/* Narrow phones: no side rules and tighter letters, so the heading stays on one line. */
+@media (max-width: 374.98px) {
+  html body .dialog.fare-sheet .dialog__head { padding-inline: 38px; }
+  html body .dialog.fare-sheet .dialog__head > div > * { font-size: .64rem; letter-spacing: .05em; }
+  html body .dialog.fare-sheet .dialog__head > div > *::before,
+  html body .dialog.fare-sheet .dialog__head > div > *::after { content: none; }
+}
+
+/* Total: a white plate on a blue card, with two faint rings. */
+html body .dialog.fare-sheet .fare .fare__hero {
+  position: relative; overflow: hidden; isolation: isolate; flex-direction: column; gap: 7px; padding: 9px 9px 8px; border-radius: 20px;
+  background: linear-gradient(135deg, #2a7bff 0%, var(--brand, #1665e8) 55%, #0f52c4 100%); box-shadow: 0 14px 24px -18px rgb(22 101 232 / .95);
+}
+html body .dialog.fare-sheet .fare .fare__hero::before {
+  content: ''; position: absolute; right: -38px; bottom: -58px; width: 140px; height: 140px; z-index: -1; border-radius: 50%;
+  border: 18px solid rgb(255 255 255 / .11); box-shadow: 0 0 0 14px rgb(255 255 255 / .05);
+}
+html body .dialog.fare-sheet .fare .fare__hero-main { align-self: stretch; justify-items: center; gap: 0; padding: 7px 10px 8px; border-radius: 14px; background: #fff; }
+html body .dialog.fare-sheet .fare .fare__hero-label { color: #5d6980; font-size: .56rem; font-weight: 900; letter-spacing: .18em; }
+html body .dialog.fare-sheet .fare .fare__hero-amount { color: var(--brand, #1665e8); font-size: 1.85rem; line-height: 1.2; text-shadow: none; }
+html body .dialog.fare-sheet .fare .fare__hero-badge { gap: 5px; padding: 1px 10px 1px 3px; background: rgb(255 255 255 / .17); box-shadow: 0 0 0 1px rgb(255 255 255 / .35) inset; color: #fff; font-size: .66rem; line-height: 1.7; }
+html body .dialog.fare-sheet .fare .fare__hero-badge svg { width: 15px; height: 15px; color: #4ade80; }
+
+/* "Fare breakup": a centred label between two rules. */
+html body .dialog.fare-sheet .fare .fare__heading {
+  display: flex; align-items: center; gap: 9px; margin: 11px 0 6px; padding: 0; border: 0; background: none; color: #0f1f3d; font-size: .6rem; font-weight: 900; letter-spacing: .15em; text-align: center;
+}
+html body .dialog.fare-sheet .fare .fare__heading::before,
+html body .dialog.fare-sheet .fare .fare__heading::after { content: ''; position: static; flex: 1; width: auto; height: 1px; border: 0; border-radius: 0; clip-path: none; background: linear-gradient(90deg, transparent, #a9c4f5); }
+html body .dialog.fare-sheet .fare .fare__heading::after { background: linear-gradient(90deg, #a9c4f5, transparent); }
+
+/* Each fare line: its number in a blue disc, the name and what it covers, the amount in a soft pill. */
+html body .dialog.fare-sheet .fare .fare__rows { gap: 6px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; counter-reset: fare-line; }
+html body .dialog.fare-sheet .fare .fare__row { align-items: center; gap: 9px; padding: 6px 7px 6px 8px; border: 1px solid #dde7fb; border-radius: 13px; background: #fff; counter-increment: fare-line; }
+html body .dialog.fare-sheet .fare .fare__row::before {
+  content: counter(fare-line); flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff;
+  background: linear-gradient(135deg, #2a7bff, var(--brand, #1665e8) 55%, #0f52c4); font-size: .62rem; font-weight: 900;
+}
+html body .dialog.fare-sheet .fare .fare__row > div { gap: 0; }
+html body .dialog.fare-sheet .fare .fare__label { color: #0f1f3d; font-size: .8rem; font-weight: 900; line-height: 1.35; }
+html body .dialog.fare-sheet .fare .fare__label::after { content: none; }
+html body .dialog.fare-sheet .fare .fare__row small { font-size: .62rem; line-height: 1.35; }
+html body .dialog.fare-sheet .fare .fare__value { padding: 3px 11px; border-radius: 999px; background: #eaf2ff; color: #0f52c4; font-size: .82rem; }
+html body .dialog.fare-sheet .fare .fare__value.is-saving { background: #e8f8ee; color: #11773a; }
+
+/* GST: its figures side by side in the middle. */
+html body .dialog.fare-sheet .fare .gstbox { margin-top: 8px; padding: 7px 8px 6px; border: 1.5px dashed #b9ccf3; border-radius: 14px; background: #f6f9ff; text-align: center; }
+html body .dialog.fare-sheet .fare .gstbox h4 { justify-content: center; margin: 0 0 4px; color: #1b47a8; font-size: .58rem; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
+html body .dialog.fare-sheet .fare .gstbox h4 small { font-size: .62rem; letter-spacing: normal; text-transform: none; }
+html body .dialog.fare-sheet .fare .gstbox dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 5px; }
+html body .dialog.fare-sheet .fare .gstbox dl div { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: center; gap: 0; padding: 3px 6px 4px; border-radius: 10px; background: #fff; text-align: center; }
+html body .dialog.fare-sheet .fare .gstbox dt { font-size: .6rem; font-weight: 700; }
+html body .dialog.fare-sheet .fare .gstbox dd { color: #0f1f3d; font-size: .82rem; font-weight: 900; }
+html body .dialog.fare-sheet .fare .gstbox dl .gstbox__total { grid-column: 1 / -1; border: 0; }
+html body .dialog.fare-sheet .fare .gstbox p { margin-top: 4px; font-size: .6rem; }
+
+/* Extra charges: a white card with a centred title, then small cards. */
+html body .dialog.fare-sheet .fare .addl { margin-top: 9px; border: 1px solid #dde7fb; border-radius: 18px; box-shadow: 0 12px 22px -20px rgb(13 45 110 / .65); }
+html body .dialog.fare-sheet .fare .addl > :last-child { margin-bottom: 9px; }
+html body .dialog.fare-sheet .fare .addl__head { gap: 3px; padding: 8px 10px 7px; background: linear-gradient(180deg, #f0f5ff, #e6efff); }
+html body .dialog.fare-sheet .fare .addl__title { color: #0f1f3d; font-size: .68rem; letter-spacing: .15em; text-transform: uppercase; }
+html body .dialog.fare-sheet .fare .addl__sub { padding: 0 10px; border-radius: 999px; background: var(--brand, #1665e8); color: #fff; font-size: .58rem; font-weight: 800; line-height: 1.8; }
+
+/* The two rates. */
+html body .dialog.fare-sheet .fare .addl__tiles { column-gap: 7px; margin: 8px 8px 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+html body .dialog.fare-sheet .fare .addl__tiles .addl__tile { display: grid; justify-items: center; gap: 1px; padding: 6px 6px 5px; border: 1px solid #cfdefc; border-radius: 13px; background: #fff; text-align: center; }
+html body .dialog.fare-sheet .fare .addl__tile-icon { position: static; box-sizing: border-box; width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: var(--brand, #1665e8); color: #fff; }
+html body .dialog.fare-sheet .fare .addl__tile-label { padding: 0; font-size: .62rem; }
+html body .dialog.fare-sheet .fare .addl__tile-value { margin: 0; color: #0f52c4; font-size: 1rem; line-height: 1.25; }
+html body .dialog.fare-sheet .fare .addl__tile-sub:empty { display: none; }
+
+/* Toll, parking and the rest: two to a row; an odd last one takes the whole row. */
+html body .dialog.fare-sheet .fare .addl__group { margin: 7px 8px 0; }
+html body .dialog.fare-sheet .fare .addl__chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+html body .dialog.fare-sheet .fare .addl__chips .addl__chip { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 2px; padding: 6px; border: 1px solid #e1e9f9; border-radius: 13px; background: #fbfdff; text-align: center; }
+html body .dialog.fare-sheet .fare .addl__chips .addl__chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html body .dialog.fare-sheet .fare .addl__chips .addl__chip-icon { width: 26px; height: 26px; padding: 5px; background: #eaf2ff; box-shadow: none; color: var(--brand, #1665e8); }
+html body .dialog.fare-sheet .fare .addl__chips .addl__chip .addl__chip-text { display: grid; justify-items: center; gap: 0; font-size: .72rem; white-space: normal; }
+html body .dialog.fare-sheet .fare .addl__chips .addl__chip .addl__chip-text::after { content: none; }
+html body .dialog.fare-sheet .fare .addl__chips .addl__chip-tag { justify-self: center; padding: 0 9px; border-radius: 999px; line-height: 1.75; white-space: normal; text-align: center; }
+html body .dialog.fare-sheet .fare .addl__chips .addl__chip-tag.is-receipt { background: #eef2f9; color: #48566f; font-size: .53rem; }
+html body .dialog.fare-sheet .fare .addl__chips .addl__chip-tag.is-amount { background: #eaf2ff; color: #0f52c4; font-size: .72rem; }
+html body .dialog.fare-sheet .fare .addl__policy-row { margin: 7px 10px 0; padding-top: 7px; text-align: center; }
+html body .dialog.fare-sheet .fare .addl__policy-row * { justify-content: center; }
+html body .dialog.fare-sheet .fare .addl__policy-row a { font-size: .7rem; }
+html body .dialog.fare-sheet .fare .addl__foot,
+html body .dialog.fare-sheet .fare .fare__na { text-align: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html body .dialog.fare-sheet .fare .fare__row { animation: fare-line-in .35s cubic-bezier(.2, .8, .3, 1) both; }
+  html body .dialog.fare-sheet .fare .fare__row:nth-child(2) { animation-delay: .06s; }
+  html body .dialog.fare-sheet .fare .fare__row:nth-child(3) { animation-delay: .12s; }
+  html body .dialog.fare-sheet .fare .fare__row:nth-child(n + 4) { animation-delay: .18s; }
+}
+@keyframes fare-line-in { from { opacity: 0; transform: translateY(8px); } }
