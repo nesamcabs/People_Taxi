@@ -139,6 +139,8 @@ html body .ride--corp .dn-card--pass .dn-card__stub {
 }
 /* Three facts: icon in a soft round badge, small label, the value, and a quieter second line. */
 html body .ride--corp .dn-card--pass .dn-card__stub > div { padding: 0 4px; border: 0; }
+/* done.css stretches the third fact across the whole row; here Pickup, Vehicle and Service stay on one line. */
+html body .ride--corp .dn-card--pass .dn-card__stub > div:not(.rd-fare) { grid-column: auto; align-self: start; }
 html body .ride--corp .dn-card--pass .dn-card__stub > div + div:not(.rd-fare) { border-left: 1px dashed #d6e0f3; }
 html body .ride--corp .dn-card--pass .dn-card__stub dt { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 3px; font-size: .48rem; letter-spacing: .1em; }
 html body .ride--corp .dn-card--pass .dn-card__stub dt > .icon { box-sizing: border-box; width: 14px !important; height: 14px !important; padding: 2.5px; border-radius: 50%; background: #eaf1ff; color: var(--brand, #1665e8); }

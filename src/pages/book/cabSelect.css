@@ -375,8 +375,8 @@ html body .flow-page--cabs .flow-bar .flow-bar__total--with-icons .btn.btn--prim
   background: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / .38) 50%, transparent 80%);
   translate: -120% 0; animation: cs-cta-shine 3.4s ease-in-out infinite;
 }
-html body .flow-page--cabs .flow-bar .flow-bar__total--with-icons .btn.btn--primary:disabled { background: #e6eaf1; color: #8a93a6; box-shadow: none; }
-html body .flow-page--cabs .flow-bar .flow-bar__total--with-icons .btn.btn--primary:disabled > .icon { background: #fff; color: #a6aec0; }
+/* Not ready yet (no fare for the chosen cab): the same blue pair, only still (no pulse or shine) and not tappable. */
+html body .flow-page--cabs .flow-bar .flow-bar__total--with-icons .btn.btn--primary:disabled { opacity: 1; box-shadow: none; cursor: not-allowed; }
 
 /* Back */
 html body .flow-page--cabs .flow-bar .flow-bar__total--with-icons .flow-bar__icon--text,

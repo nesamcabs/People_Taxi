@@ -145,3 +145,14 @@ html body .bf .bf-form .bf-route.bf-route--round > .bf-stop-field .bf-stop-remov
 .bf .bf-multicity .bf-field {
   padding-left: 14px;
 }
+
+/* "Add stop" on Round Trip and Multicity: the same button, a size smaller. The selector is long on purpose, to outrank the
+   earlier sizes (theme.css, phone-fit.css and the rule above). */
+html body .bf.bf.bf.bf.bf.bf .bf-route__tools .bf-round-stop-add.bf-round-stop-add.bf-round-stop-add { position: relative; min-height: 26px; padding: 0 10px; gap: 3px; font-size: 0.72rem; }
+html body .bf.bf.bf.bf.bf.bf .bf-route__tools .bf-round-stop-add.bf-round-stop-add.bf-round-stop-add svg { width: 11px; height: 11px; }
+/* Light blue border, bold black words, blue plus. A missed stop (Multicity) keeps its red border. */
+html body .bf.bf.bf.bf.bf.bf .bf-route__tools .bf-round-stop-add.bf-round-stop-add.bf-round-stop-add { color: #000; font-weight: 800; }
+html body .bf.bf.bf.bf.bf.bf .bf-route__tools .bf-round-stop-add.bf-round-stop-add.bf-round-stop-add:not(.is-invalid) { border: 1.5px solid #b7d3ff; background: #fff; }
+html body .bf.bf.bf.bf.bf.bf .bf-route__tools .bf-round-stop-add.bf-round-stop-add.bf-round-stop-add svg { color: var(--brand, #1665e8); stroke-width: 3; }
+/* The tap area stays finger-sized. */
+html body .bf .bf-route__tools .bf-round-stop-add::before { content: ''; position: absolute; inset: -8px -6px; }
