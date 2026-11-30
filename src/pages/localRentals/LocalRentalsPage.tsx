@@ -48,8 +48,9 @@ import { RideKindIcon } from '@/components/RideKindIcon';
 import { forKind, rideKind } from '@/lib/rideKind';
 import { useNearbyDrivers, type NearbyDot } from '@/lib/nearbyDrivers';
 import { cabArt, cabDotHtml, cabDotKey, mostKind } from './cabDots';
-import { isFindingRide } from '@/lib/findingRide';
+import { isCurrentLocalRide, isFindingRide } from '@/lib/findingRide';
 import { clearLocalSpots, loadLocalSpots, saveLocalSpots, type LocalSpots } from '@/lib/localSheetMemory';
+import { RideKeyIcon } from './RideKeyIcon';
 import './localRentals.css';
 
 type Mode = 'hourly' | 'pickup';
@@ -625,11 +626,31 @@ function LocalRentalsSheet() {
     saveLocalSpots(kept.current);
   }, [rideId, mode, pickup, drop, stage, hours, chosen, draft.categoryId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A cab still being found belongs on this sheet: coming back (or tapping its service again) shows the search, not a new booking.
-  const searchingId = trips.find((x) => isFindingRide(x) && (x.tripType === 'Local Rental' ? 'hourly' : 'pickup') === urlMode)?.id ?? '';
+  // A ride in hand belongs on this sheet until it ends: coming back, or tapping another service, shows it again.
+  // Only "New ride" puts it aside, and then it stays one tap away on a small ticket above the sheet.
+  const [bookingAnother, setBookingAnother] = useState(false);
+  const inHand = trips.filter((x) => isCurrentLocalRide(x));
+  const firstInHandId = inHand[0]?.id ?? '';
   useEffect(() => {
-    if (!rideId && searchingId && mode === urlMode) setParams({ mode: urlMode, ride: searchingId }, { replace: true });
-  }, [rideId, searchingId, mode, urlMode]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!rideId && !bookingAnother && firstInHandId) setParams({ mode: urlMode, ride: firstInHandId }, { replace: true });
+  }, [rideId, bookingAnother, firstInHandId, urlMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  const showRide = (id: string) => {
+    setBookingAnother(false);
+    setCancelOpen(false);
+    setParams({ mode: urlMode, ride: id }, { replace: true });
+  };
+  // A second booking while the first goes on: asked from the pickup again (the last one is filled in).
+  const startAnother = () => {
+    setBookingAnother(true);
+    setCancelOpen(false);
+    setPeek(false);
+    wantedCab.current = '';
+    setDrop(null);
+    setChosen(null);
+    userMoved.current = !!pickup;
+    enter('pickup');
+    setParams({ mode: urlMode }, { replace: true });
+  };
 
   const confirmStage = () => {
     setApprox('');
@@ -837,6 +858,7 @@ function LocalRentalsSheet() {
       reset();
       kept.current = {};
       clearLocalSpots();
+      setBookingAnother(false);
       if (when === 'now') {
         // For now: stay right here. The map's pickup starts its radar while a cab is found, and the driver and cab show in this sheet.
         setPeek(false);
@@ -993,6 +1015,7 @@ function LocalRentalsSheet() {
     : t('Your ride is on');
   // Done with this ride on the sheet: back to booking (the ride itself stays in My bookings).
   const endRide = () => {
+    setBookingAnother(true);
     setCancelOpen(false);
     setParams({ mode: mode === 'hourly' ? 'hourly' : 'pickup' }, { replace: true });
     if (!pickup || (mode === 'pickup' && !drop)) enter('pickup');
@@ -1051,12 +1074,12 @@ function LocalRentalsSheet() {
             <p className="lr-pass__status">{driverLine}</p>
             {/* Where things stand, as a picture: accepted, on the way, arrived (the line above says it in words). */}
             <div className="lr-pass__road" aria-hidden="true" style={{ '--at': ridePhase === 'driver_assigned' ? 0.08 : ridePhase === 'driver_arrived' ? 1 : 0.55 } as React.CSSProperties}>
-              <span className="lr-pass__car"><RideKindIcon kind={kind} size={17} /></span>
+              <span className="lr-pass__car"><RideKindIcon kind={kind} size={13} /></span>
               <span className="lr-pass__pin" />
             </div>
             <div className="lr-pass__card">
               <div className="lr-pass__driver">
-                <Avatar name={rideDriver.name} photoUrl={rideDriver.photoUrl} size={44} />
+                <Avatar name={rideDriver.name} photoUrl={rideDriver.photoUrl} size={36} />
                 <span className="lr-pass__who">
                   <strong>{rideDriver.name}</strong>
                   <small>{rideDriver.rating != null ? `★ ${rideDriver.rating.toFixed(1)} · ` : ''}{rideDriver.vehicleModel || rideCab}</small>
@@ -1075,17 +1098,22 @@ function LocalRentalsSheet() {
             <div className="lr-pass__keys">
               {rideDriverPhone && ridePhase !== 'in_trip' ? (
                 <a className="lr-pass__key is-call" href={`tel:+91${rideDriverPhone}`} aria-label={t('Call {name}', { name: rideFirst })}>
-                  <i aria-hidden="true"><Icon name="phone" size={18} /></i>
+                  <i aria-hidden="true"><RideKeyIcon name="call" /></i>
                   <span>{t('Call')}</span>
                 </a>
               ) : null}
               <button type="button" className="lr-pass__key" onClick={() => navigate(`/ride/${rideId}`)}>
-                <i aria-hidden="true"><Icon name="info" size={18} /></i>
+                <i aria-hidden="true"><RideKeyIcon name="details" /></i>
                 <span>{t('Ride details')}</span>
+              </button>
+              <button type="button" className="lr-pass__key is-new" onClick={startAnother}>
+                {/* A cab on a taxi-yellow disc with a small blue plus: another cab, please. */}
+                <i aria-hidden="true"><RideKeyIcon name="new" /><em>+</em></i>
+                <span>{t('New ride')}</span>
               </button>
               {rideCanCancel ? (
                 <button type="button" className="lr-pass__key is-cancel" onClick={() => setCancelOpen(true)}>
-                  <i aria-hidden="true"><Icon name="close" size={18} /></i>
+                  <i aria-hidden="true"><RideKeyIcon name="cancel" /></i>
                   <span>{t('Cancel ride')}</span>
                 </button>
               ) : null}
@@ -1234,6 +1262,21 @@ function LocalRentalsSheet() {
       {nearby ? null : <div className="lr-mapbar">{locateButton}</div>}
 
       <div className="lr-dock" ref={dock}>
+        {inHand.some((x) => x.id !== rideId) ? (
+          <div className="lr-inhand" role="group" aria-label={t('Current ride')}>
+            {inHand.filter((x) => x.id !== rideId).map((x) => (
+              <button key={x.id} type="button" className="lr-inhand__ride" onClick={() => showRide(x.id)}>
+                <span className="lr-inhand__dot" aria-hidden="true"><Icon name="car" size={13} /></span>
+                <span className="lr-inhand__text">
+                  <small>{t('Current ride')}</small>
+                  <b>{x.driver?.name ?? t('Finding your cab')}</b>
+                </span>
+                {x.driver?.vehicleNumber ? <span className="lr-inhand__plate">{x.driver.vehicleNumber}</span> : null}
+                <Icon name="chevron-right" size={15} />
+              </button>
+            ))}
+          </div>
+        ) : null}
         {/* Part of the dock, not floating on the map: it joins the top of the sheet, and the map (with its logo) ends above it. */}
         {nearby ? (
           <div className="lr-mapbar has-near">

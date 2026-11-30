@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TripRecord } from '@core/types';
-import { isFindingRide } from './findingRide';
+import { isCurrentLocalRide, isFindingRide } from './findingRide';
 
 const booked = new Date('2026-11-30T10:00:00+05:30');
 const ride = (over: Partial<TripRecord> = {}) =>
@@ -21,5 +21,23 @@ describe('a Ride now still being found', () => {
 
   it('is listed with the bookings again when left open long past its pickup', () => {
     expect(isFindingRide(ride(), booked.getTime() + 3 * 3600_000)).toBe(false);
+  });
+});
+
+describe('the ride in hand', () => {
+  it('stays from the search until the trip ends', () => {
+    for (const phase of ['awaiting_review', 'arranging', 'partner_confirmed'] as const) expect(isCurrentLocalRide(ride({ phase }), soon)).toBe(true);
+    for (const phase of ['driver_assigned', 'driver_en_route', 'driver_arrived'] as const) expect(isCurrentLocalRide(ride({ phase, status: 'Assigned' }), soon)).toBe(true);
+    expect(isCurrentLocalRide(ride({ phase: 'in_trip', status: 'Ongoing' }), booked.getTime() + 20 * 3600_000)).toBe(true);
+    expect(isCurrentLocalRide(ride({ phase: 'completed', status: 'Completed' }), soon)).toBe(false);
+    expect(isCurrentLocalRide(ride({ phase: 'cancelled', status: 'Cancelled' }), soon)).toBe(false);
+  });
+
+  it('is not a ride accepted for later, one never started, or an outstation trip', () => {
+    const later = ride({ phase: 'driver_assigned', status: 'Assigned', scheduledAt: new Date(booked.getTime() + 24 * 3600_000) });
+    expect(isCurrentLocalRide(later, soon)).toBe(false);
+    expect(isCurrentLocalRide(later, booked.getTime() + 23.5 * 3600_000)).toBe(true);
+    expect(isCurrentLocalRide(ride({ phase: 'driver_assigned', status: 'Assigned' }), booked.getTime() + 13 * 3600_000)).toBe(false);
+    expect(isCurrentLocalRide(ride({ phase: 'in_trip', status: 'Ongoing', service: 'Outstation', distanceKm: 120 }), soon)).toBe(false);
   });
 });

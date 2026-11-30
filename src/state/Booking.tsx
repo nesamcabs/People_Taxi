@@ -283,8 +283,7 @@ export function useBookingQuote(): BookingQuote {
     // The CNG rate card applies when the rider picked CNG and this vehicle offers it. With CNG picked and no CNG rate card
     // for this vehicle there is no matching fare: the Diesel fare must not stand in for it (the booking would say CNG).
     const cngChoice = draft.fuelType === 'cng' && chosen?.ok && chosen.cng ? chosen.cng : null;
-    // (Time-based round trips keep their own per-vehicle fuel choice and previous behaviour.)
-    const strictFuel = draft.fuelType === 'cng' && !(tripType === 'Round Trip' && !draft.multicity);
+    const strictFuel = draft.fuelType === 'cng';
     const serverFare = strictFuel ? cngChoice?.fare ?? null : cngChoice ? cngChoice.fare : chosen?.ok && chosen.fare ? chosen.fare : null;
     const authoritative = !!serverFare;
     const checkCoupon = (code: string): CouponResult => {

@@ -86,9 +86,6 @@ export function ChooseStep() {
   const [editOpen, setEditOpen] = useState(false);
   const [group, setGroup] = useState<'All' | CategoryGroup>('All');
   const [sort, setSort] = useState<Sort>('recommended');
-  // The fuel chosen on each card (CNG is offered only on vehicles whose CNG rates the admin has saved).
-  // The fuel chosen on each card. CNG is offered only on the cab types the admin enabled it for (and that have CNG rates saved).
-  const [fuelPick, setFuelPick] = useState<Record<string, FuelChoice>>({});
   const { pickup, drop, tripType, scheduledAt, categoryId } = draft;
   // A Round Trip always ends back at the pickup: the drop is simply the last place visited.
   const sameAsPickup = !!pickup && !!drop && Math.abs(pickup.lat - drop.lat) < 0.0001 && Math.abs(pickup.lng - drop.lng) < 0.0001;
@@ -102,8 +99,8 @@ export function ChooseStep() {
   const localTrip = draft.pickupWhen === 'now' && localOnlyTrip({ tripType, multicity: draft.multicity, distanceKm: route?.distanceKm, localRide: true });
   const visible = useMemo(() => categories.filter((c) => !q.hidden.has(c.id) && (!isLocalOnlyCategory(c) || (localTrip && q.entries.get(c.id)?.ok === true))), [categories, q.hidden, q.entries, localTrip]);
   // With CNG chosen for the booking, only cabs with a CNG fare are listed: a cab type with CNG turned off (or with no CNG
-  // rates) is left out. Until the server has answered, every cab stays listed. (A Round Trip chooses fuel per cab.)
-  const cngView = draft.fuelType === 'cng' && !(tripType === 'Round Trip' && !draft.multicity);
+  // rates) is left out. Until the server has answered, every cab stays listed. The same for every service.
+  const cngView = draft.fuelType === 'cng';
   const listed = useMemo(() => (cngView ? visible.filter((c) => !q.entries.has(c.id) || !!q.entries.get(c.id)?.cng) : visible), [cngView, visible, q.entries]);
   const groups = useMemo(() => {
     const present = new Set(listed.map(categoryGroup));
@@ -137,13 +134,6 @@ export function ChooseStep() {
     if (next) update({ categoryId: next.id });
   }, [categoryId, q.hidden, q.unavailable, visible, update, localTrip, categories]);
 
-  // A Round Trip shows its fuel choice only on a cab that has a CNG fare. A CNG choice carried over from another trip or
-  // cab would otherwise stay on the booking with no way to switch it off (and the server refuses it), so it is cleared.
-  const roundWithoutCng = tripType === 'Round Trip' && !draft.multicity && draft.fuelType === 'cng' && !!q.entries.get(categoryId)?.ok && !q.entries.get(categoryId)?.cng;
-  useEffect(() => {
-    if (roundWithoutCng) update({ fuelType: '' });
-  }, [roundWithoutCng, update]);
-
   if (!pickup || !drop) return null;
 
   const tooFar = !!route && route.distanceKm > TOO_FAR_KM;
@@ -158,14 +148,10 @@ export function ChooseStep() {
   const offersCng = sharedFuel === 'cng' || visible.some((c) => !!cngOf(c));
   const chooseSharedFuel = (f: Fuel) => update({ fuelType: draftFuelOf(f) });
   // Continue: a quoted cab, and the booking's current quote must be that cab's quote on the chosen fuel.
-  const canContinue = q.authoritative && !!quote && !tooFar && !!selected && (localTrip || !isLocalOnlyCategory(selected)) && !q.unavailable.has(selected.id) &&(roundPick || quoteMatchesFuel(quote, q.entries.get(selected.id), sharedFuel));
-  // Round trips keep their own per-vehicle fuel choice inside the Vehicle & Package view (package fares are per vehicle).
-  const fuelOf = (c: RideCategory): FuelChoice => (cngOf(c) ? fuelPick[c.id] ?? (c.id === categoryId && draft.fuelType === 'cng' ? 'cng' : 'diesel') : 'diesel');
-  const chooseCategory = (c: RideCategory) => (roundPick ? update({ categoryId: c.id, fuelType: fuelOf(c) === 'cng' ? 'cng' : '' }) : update({ categoryId: c.id }));
-  const chooseFuel = (c: RideCategory, f: FuelChoice) => {
-    setFuelPick((p) => ({ ...p, [c.id]: f }));
-    update({ categoryId: c.id, fuelType: f === 'cng' ? 'cng' : '' });
-  };
+  const canContinue = q.authoritative && !!quote && !tooFar && !!selected && (localTrip || !isLocalOnlyCategory(selected)) && !q.unavailable.has(selected.id) &&((roundPick && sharedFuel === 'diesel') || quoteMatchesFuel(quote, q.entries.get(selected.id), sharedFuel));
+  // The booking's fuel, as it applies to one cab.
+  const fuelOf = (c: RideCategory): FuelChoice => (sharedFuel === 'cng' && cngOf(c) ? 'cng' : 'diesel');
+  const chooseCategory = (c: RideCategory) => update({ categoryId: c.id });
   const breakupFor = (c: RideCategory) => {
     if (!roundPick) return fuelQuote(c)?.breakup ?? (fuelQuote(c) ? breakupFromFare(fuelQuote(c)!.fare) : null);
     const alt = fuelOf(c) === 'cng' ? cngOf(c) : null;
@@ -302,28 +288,26 @@ export function ChooseStep() {
               </Notice>
             ) : null}
 
+            {offersCng ? <SharedFuel value={sharedFuel} onChange={chooseSharedFuel} /> : null}
+
             {roundPick ? (
               <RoundVehiclePackage
-                categories={visible}
+                categories={listed}
                 selected={selected}
                 entries={q.entries}
                 unavailable={q.unavailable}
                 packages={q.packages}
                 selectedPackage={q.selectedPackage}
                 autoDays={q.autoDays}
-                fuel={selected ? fuelOf(selected) : 'diesel'}
-                hasCng={!!selected && !!cngOf(selected)}
+                fuel={sharedFuel}
                 scheduledAt={scheduledAt}
                 loading={categoryStatus === 'loading'}
                 quoteLoading={q.quoteLoading}
                 onPickVehicle={chooseCategory}
                 onPickPackage={(id) => update({ timePackage: id })}
-                onFuel={chooseFuel}
                 onFareDetails={setFareFor}
               />
             ) : null}
-
-            {roundPick || !offersCng ? null : <SharedFuel value={sharedFuel} onChange={chooseSharedFuel} />}
 
             {roundPick ? null : <div className="fcabs" role="radiogroup" aria-label={t('Available cabs')}>
               {categoryStatus === 'loading' && categories.length === 0 ? (
