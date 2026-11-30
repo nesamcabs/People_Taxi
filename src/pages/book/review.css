@@ -931,11 +931,12 @@ html body .cb .cb-coupon__btn { border-color: var(--brand, #1665e8); color: var(
 /* No site header on this step: start just below any notch */
 html body .flow-page--review .cb__wrap { padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
 
-/* ── The confirm bar, in the theme blue: the agreement line, then the total on its own ticket across the bar, and under it
-   a square Back beside one wide Confirm button with arrows that run forward.
+/* ── The confirm bar: one neat capsule ──
+   The agreement line, then a single rounded capsule holding everything in one row: a round Back, the total (amount over its
+   label), a fine dashed divider and the blue Confirm pill with its arrow in a white circle.
    The selectors are long on purpose: they settle the earlier bar rules, including their phone sizes. */
-html body .cb .cb-bar { border-top: 0; border-radius: 18px 18px 0 0; background: #fff; box-shadow: 0 -10px 26px -10px rgb(22 101 232 / .35); }
-html body .cb .cb-bar .cb-bar__in { gap: 6px; padding: 6px 10px 9px; }
+html body .cb .cb-bar { border-top: 0; border-radius: 22px 22px 0 0; background: #fff; box-shadow: 0 -10px 26px -12px rgb(13 45 110 / .3); }
+html body .cb .cb-bar .cb-bar__in { gap: 5px; padding: 5px 10px 9px; }
 
 /* The agreement: a plain line with a square tick box; green once ticked, red if it was missed. */
 html body .cb .cb-bar .cb-terms { padding: 0 4px; border: 1px solid transparent; border-radius: 10px; background: transparent; }
@@ -946,43 +947,30 @@ html body .cb .cb-bar .cb-terms__row { justify-content: center; min-height: 28px
 html body .cb .cb-bar .cb-terms__row input.cb-tick { width: 17px; height: 17px; border-radius: 6px; }
 html body .cb .cb-bar .cb-terms input.cb-tick:checked { border-color: #16a34a; background-color: #16a34a; }
 
-html body .cb .cb-bar .cb-bar__row { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: 'total total' 'back confirm'; align-items: center; gap: 7px; }
+/* The capsule. */
+html body .cb .cb-bar .cb-bar__row { display: grid; grid-template-columns: 40px auto minmax(0, 1fr); grid-template-areas: 'back total confirm'; align-items: center; gap: 8px; padding: 5px; border: 1.5px solid #d9e4fb; border-radius: 999px; background: #f7faff; }
 
-/* The total: a soft blue ticket with a bite out of each end; the label on the left, the amount on the right. */
+html body .cb .cb-bar .cb-iconbtn { grid-area: back; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 10px -4px rgb(13 45 110 / .4); color: var(--brand, #1665e8); }
+html body .cb .cb-bar .cb-iconbtn:hover { background: #eaf1ff; }
+
+/* The total: the amount, any struck-out price beside it, the label under it; the dashed divider on its right. */
 html body .cb .cb-bar .cb-total {
-  grid-area: total; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: 34px; padding: 0 18px;
-  border: 0; border-radius: 11px; color: var(--brand, #1665e8); text-align: left;
-  background: radial-gradient(circle at 0 50%, transparent 7px, #eaf2ff 7.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 7px, #eaf2ff 7.5px) right / 51% 100% no-repeat;
+  grid-area: total; display: grid; grid-template-columns: auto auto; justify-content: start; justify-items: start; align-content: center; align-items: baseline; column-gap: 5px; width: auto; height: 40px; padding: 0 10px 0 0;
+  border: 0; border-right: 2px dashed #c9d9f8; border-radius: 0; background: none; color: #0f1f3d; text-align: left;
 }
-/* A dashed line leads the eye from the label to the amount. */
-html body .cb .cb-bar .cb-total::before { content: ''; order: 2; flex: 1 1 auto; border-top: 2px dashed #b6ccf8; }
-html body .cb .cb-bar .cb-total small { order: 1; gap: 5px; color: #3d517c; font-size: .56rem; font-weight: 900; letter-spacing: .11em; }
+html body .cb .cb-bar .cb-total strong { grid-column: 1; grid-row: 1; color: #0f1f3d; font-size: 1.15rem; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+html body .cb .cb-bar .cb-total s { grid-column: 2; grid-row: 1; position: static; clip: auto; color: #8793ab; font-size: .66rem; font-weight: 700; white-space: nowrap; }
+html body .cb .cb-bar .cb-total small { grid-column: 1 / -1; grid-row: 2; gap: 3px; color: #6b7894; font-size: .5rem; font-weight: 900; letter-spacing: .07em; line-height: 1.5; }
 html body .cb .cb-bar .cb-total small .icon { color: var(--brand, #1665e8); }
-html body .cb .cb-bar .cb-total strong { order: 3; font-size: 1.18rem; font-weight: 900; white-space: nowrap; }
 
-/* Back: a square key outlined in the theme blue. */
-html body .cb .cb-bar .cb-iconbtn { grid-area: back; width: 44px; height: 44px; border: 1.5px solid #bcd2fb; border-radius: 13px; background: #fff; color: var(--brand, #1665e8); }
-html body .cb .cb-bar .cb-iconbtn:hover { border-color: var(--brand, #1665e8); background: #eef4ff; }
-
-/* Confirm: one wide button in the theme blue, its words in the middle and three arrows running forward at the end. */
+/* Confirm: a blue pill, its words in the middle and an arrow in a white circle at the end. */
 html body .cb .cb-bar .cb-confirm {
-  grid-area: confirm; justify-content: center; gap: 8px; width: 100%; min-width: 0; height: auto; min-height: 44px; padding: 0 46px; border-radius: 13px;
-  background: linear-gradient(135deg, #2a7bff 0%, var(--brand, #1665e8) 55%, #0f52c4 100%); box-shadow: 0 9px 16px -9px rgb(22 101 232 / .9);
-  color: #fff; font-size: .95rem; font-weight: 900; letter-spacing: .02em; line-height: 1.25; white-space: normal; text-align: center;
+  grid-area: confirm; justify-content: space-between; gap: 6px; width: 100%; min-width: 0; height: auto; min-height: 44px; padding: 0 5px 0 12px; border-radius: 999px;
+  background: linear-gradient(135deg, #2a7bff 0%, var(--brand, #1665e8) 55%, #0f52c4 100%); box-shadow: 0 8px 16px -9px rgb(22 101 232 / .9);
+  color: #fff; font-size: .86rem; font-weight: 900; letter-spacing: .01em; line-height: 1.2; white-space: normal; text-align: center;
 }
-html body .cb .cb-bar .cb-confirm__arrow { position: absolute; right: 12px; top: 50%; display: flex; gap: 0; translate: 0 -50%; animation: none; }
-html body .cb .cb-bar .cb-confirm__arrow > .icon { display: none !important; }
-html body .cb .cb-bar .cb-confirm__arrow::before,
-html body .cb .cb-bar .cb-confirm__arrow::after,
-html body .cb .cb-bar .cb-confirm > span:not(.cb-confirm__spin):not(.cb-confirm__arrow)::after {
-  content: ''; width: 7px; height: 7px; border-top: 2.5px solid #fff; border-right: 2.5px solid #fff; rotate: 45deg; opacity: .35;
-}
-/* The first of the three arrows sits just before the other two. */
-html body .cb .cb-bar .cb-confirm > span:not(.cb-confirm__spin):not(.cb-confirm__arrow)::after { position: absolute; right: 27px; top: calc(50% - 4.5px); box-sizing: border-box; width: 9px; height: 9px; }
-html body .cb .cb-bar .cb-confirm__arrow::before,
-html body .cb .cb-bar .cb-confirm__arrow::after { box-sizing: border-box; width: 9px; height: 9px; }
-html body .cb .cb-bar .cb-confirm__arrow::after { margin-left: -2px; }
-html body .cb .cb-bar .cb-confirm__arrow::before { margin-right: -1px; }
+html body .cb .cb-bar .cb-confirm > span:not(.cb-confirm__spin):not(.cb-confirm__arrow) { flex: 1; min-width: 0; }
+html body .cb .cb-bar .cb-confirm__arrow { position: static; display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--brand, #1665e8); animation: none; }
 html body .cb .cb-bar .cb-confirm__spin { flex: none; }
 
 html body .cb .cb-bar .cb-total:focus-visible,
@@ -990,17 +978,23 @@ html body .cb .cb-bar .cb-iconbtn:focus-visible { outline: 2px solid var(--brand
 html body .cb .cb-bar .cb-confirm:focus-visible { outline: 2px solid #fcd34d; outline-offset: -5px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  html body .cb .cb-bar .cb-confirm:not(:disabled) > span:not(.cb-confirm__spin):not(.cb-confirm__arrow)::after { animation: cb-run 1.2s ease-in-out infinite; }
-  html body .cb .cb-bar .cb-confirm:not(:disabled) .cb-confirm__arrow::before { animation: cb-run 1.2s ease-in-out .18s infinite; }
-  html body .cb .cb-bar .cb-confirm:not(:disabled) .cb-confirm__arrow::after { animation: cb-run 1.2s ease-in-out .36s infinite; }
+  html body .cb .cb-bar .cb-confirm:not(:disabled) .cb-confirm__arrow > .icon { animation: cb-go 1.5s ease-in-out infinite; }
 }
-@keyframes cb-run { 0%, 70%, 100% { opacity: .35; } 35% { opacity: 1; } }
+@keyframes cb-go { 0%, 100% { translate: -1.5px 0; } 50% { translate: 2.5px 0; } }
 
-/* Computers: back to one row. */
+/* A narrow phone: the circle steps aside so the words stay on one or two lines. */
+@media (max-width: 359.98px) {
+  html body .cb .cb-bar .cb-bar__row { grid-template-columns: 36px auto minmax(0, 1fr); gap: 6px; }
+  html body .cb .cb-bar .cb-iconbtn { width: 36px; height: 36px; }
+  html body .cb .cb-bar .cb-total { padding-right: 7px; }
+  html body .cb .cb-bar .cb-total strong { font-size: 1.02rem; }
+  html body .cb .cb-bar .cb-confirm { padding: 0 8px; font-size: .8rem; }
+  html body .cb .cb-bar .cb-confirm__arrow { display: none; }
+}
+/* Computers: the capsule keeps to its own width beside the agreement. */
 @media (min-width: 1000px) {
   html body .cb .cb-bar { border-radius: 0; }
-  html body .cb .cb-bar .cb-bar__row { grid-template-columns: 44px 250px 280px; grid-template-areas: 'back total confirm'; gap: 12px; }
-  html body .cb .cb-bar .cb-total { height: 44px; }
+  html body .cb .cb-bar .cb-bar__row { grid-template-columns: 40px 190px 270px; gap: 12px; }
 }
 
 /* ── The form: everything centred ──

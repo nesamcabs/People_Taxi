@@ -1120,21 +1120,44 @@
 .lr-ride__cancel:hover { text-decoration: underline; }
 .lr-ride__cancel:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 8px; }
 .lr-ride__cancel--plain { color: var(--brand-ink, var(--brand, #1665e8)); }
-.lr-ride__ok { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 12px; background: #ecfdf3; color: #067647; font-size: 0.86rem; font-weight: 800; }
-.lr-ride__ok.is-arrived { background: #fff7e6; color: #9a5b00; }
-.lr-ride__driver { display: flex; align-items: center; gap: 12px; }
-.lr-ride__who { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.lr-ride__who strong { overflow: hidden; color: var(--ink, #14171c); font-size: 0.96rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-.lr-ride__who small { overflow: hidden; color: var(--muted, #5b6472); font-size: 0.76rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.lr-ride__driver .plate { flex: none; }
-.lr-ride__otp { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border: 1px dashed #b9cdf5; border-radius: 12px; background: #f5f8ff; }
-.lr-ride__otp > span:first-child { min-width: 0; display: grid; gap: 1px; }
-.lr-ride__otp strong { color: var(--ink, #14171c); font-size: 0.64rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
-.lr-ride__otp small { color: var(--muted, #5b6472); font-size: 0.72rem; font-weight: 700; }
-.lr-ride__code { flex: none; color: var(--brand, #1665e8); font-size: 1.4rem; font-weight: 900; letter-spacing: 0.22em; }
-.lr-ride__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.lr-ride__actions > :only-child { grid-column: 1 / -1; }
-.lr-ride__actions .btn { justify-content: center; }
+/* The booked ride, kept light: the status, a small road on which the vehicle moves towards the pickup pin, the driver
+   with the number plate, the OTP in one soft strip, then the buttons. Green once the driver has arrived. */
+.lr-pass { --pass-tone: var(--brand, #1665e8); display: grid; gap: 10px; min-width: 0; }
+.lr-pass.is-arrived { --pass-tone: #15803d; }
+.lr-pass__status { margin: 0; color: var(--pass-tone); font-size: 0.86rem; font-weight: 900; line-height: 1.35; text-align: center; }
+
+/* The road: dashes ahead, solid behind the vehicle. */
+.lr-pass__road { position: relative; height: 26px; margin: -3px 2px 0; }
+.lr-pass__road::before, .lr-pass__road::after { content: ''; position: absolute; top: 12px; left: 0; height: 2px; border-radius: 2px; }
+.lr-pass__road::before { right: 22px; background: repeating-linear-gradient(90deg, #c3d3f3 0 6px, transparent 6px 11px); }
+.lr-pass__road::after { width: calc(var(--at) * (100% - 26px) + 6px); background: var(--pass-tone); }
+.lr-pass__car { position: absolute; z-index: 1; top: 0; left: calc(var(--at) * (100% - 52px)); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pass-tone); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pass-tone) 16%, transparent); transition: left 600ms ease; }
+.lr-pass__pin { position: absolute; top: 5px; right: 2px; width: 16px; height: 16px; border: 4px solid #16a34a; border-radius: 50% 50% 50% 0; background: #fff; box-sizing: border-box; rotate: -45deg; }
+
+.lr-pass__driver { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.lr-pass__driver .avatar { box-sizing: border-box; flex: none; border: 2px solid #fff; background: #eaf1ff; box-shadow: 0 0 0 2px var(--pass-tone); color: var(--brand, #1665e8); object-fit: cover; margin-left: 2px; }
+.lr-pass__who { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.lr-pass__who strong { overflow: hidden; color: #0f1f3d; font-size: 0.98rem; font-weight: 900; text-overflow: ellipsis; text-transform: capitalize; white-space: nowrap; }
+.lr-pass__who small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #6b7894; font-size: 0.72rem; font-weight: 700; line-height: 1.3; }
+.lr-pass__plate { flex: none; padding: 4px 9px; border: 1.5px solid #0f1f3d; border-radius: 8px; background: #ffe45c; color: #0f1f3d; font-size: 0.84rem; font-weight: 900; letter-spacing: 0.05em; white-space: nowrap; }
+
+.lr-pass__otp { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 12px; border-radius: 14px; background: #f1f6ff; }
+.lr-pass__otp > span:first-child { min-width: 0; display: grid; gap: 1px; }
+.lr-pass__otp strong { color: #0f1f3d; font-size: 0.64rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
+.lr-pass__otp small { color: #6b7894; font-size: 0.7rem; font-weight: 700; line-height: 1.35; }
+.lr-pass__digits { display: flex; flex: none; gap: 4px; }
+.lr-pass__digits b { display: grid; place-items: center; width: 27px; height: 34px; border-radius: 9px; background: #fff; box-shadow: 0 3px 8px -5px rgb(13 45 110 / 0.55); color: var(--brand, #1665e8); font-size: 1.15rem; font-weight: 900; }
+.lr-pass.is-arrived .lr-pass__otp { background: #ecfdf3; }
+.lr-pass.is-arrived .lr-pass__digits b { background: #15803d; color: #fff; }
+
+.lr-pass__foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lr-pass__foot > :only-child { grid-column: 1 / -1; }
+.lr-pass__foot .btn { justify-content: center; }
+@media (max-width: 359px) {
+  .lr-pass__plate { padding: 3px 6px; font-size: 0.74rem; letter-spacing: 0.02em; }
+  .lr-pass__digits b { width: 24px; height: 31px; font-size: 1.02rem; }
+}
+@media (prefers-reduced-motion: reduce) { .lr-pass__car { transition: none; } }
 .lr-ride--end { justify-items: center; gap: 6px; text-align: center; }
 .lr-ride--end strong { color: var(--ink, #14171c); font-size: 1rem; font-weight: 800; }
 .lr-ride--end small { color: var(--muted, #5b6472); font-size: 0.8rem; font-weight: 600; }

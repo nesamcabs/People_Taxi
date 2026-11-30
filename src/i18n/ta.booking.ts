@@ -70,6 +70,7 @@ export const TA_BOOKING: Record<string, string> = {
   Live: 'நேரலை',
   'Live · {km} km away': 'நேரலை · {km} கி.மீ தொலைவில்',
   'Verified driver': 'சரிபார்க்கப்பட்ட ஓட்டுநர்',
+  'Match this number plate': 'இந்த வண்டி எண்ணைச் சரிபார்க்கவும்',
   'Selfie taken at {time}': 'செல்ஃபி {time}-க்கு எடுக்கப்பட்டது',
   'Open driver photo': 'ஓட்டுநர் புகைப்படத்தைத் திற',
   'Open cab photo': 'கேப் புகைப்படத்தைத் திற',

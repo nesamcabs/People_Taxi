@@ -1000,28 +1000,36 @@ function LocalRentalsSheet() {
         </div>
       ) : rideWithDriver && rideDriver ? (
         <div className="lr-ride">
-          <p className={`lr-ride__ok ${ridePhase === 'driver_arrived' ? 'is-arrived' : ''}`}>
-            <Icon name="check-circle" size={16} /> {driverLine}
-          </p>
-          <div className="lr-ride__driver">
-            <Avatar name={rideDriver.name} photoUrl={rideDriver.photoUrl} size={46} />
-            <span className="lr-ride__who">
-              <strong>{rideDriver.name}</strong>
-              <small>{rideDriver.rating != null ? `★ ${rideDriver.rating.toFixed(1)} · ` : ''}{rideDriver.vehicleModel || rideCab}</small>
-            </span>
-            {rideDriver.vehicleNumber ? <span className="plate">{rideDriver.vehicleNumber}</span> : null}
-          </div>
-          {rideShowOtp ? (
-            <div className="lr-ride__otp">
-              <span><strong>{t('Ride OTP')}</strong><small>{t(ridePhase === 'driver_arrived' ? 'Share it now to start your ride' : 'Share with your driver after you board')}</small></span>
-              <span className="lr-ride__code num" aria-label={`Ride OTP ${rideOtp ? rideOtp.split('').join(' ') : 'not available yet'}`}>{rideOtp ?? '····'}</span>
+          {/* The status, a small road with a pin at its end, the driver and number plate; then the OTP and the buttons. */}
+          <div className={`lr-pass${ridePhase === 'driver_arrived' ? ' is-arrived' : ''}`}>
+            <p className="lr-pass__status">{driverLine}</p>
+            {/* Where things stand, as a picture: accepted, on the way, arrived (the line above says it in words). */}
+            <div className="lr-pass__road" aria-hidden="true" style={{ '--at': ridePhase === 'driver_assigned' ? 0.08 : ridePhase === 'driver_arrived' ? 1 : 0.55 } as React.CSSProperties}>
+              <span className="lr-pass__car"><RideKindIcon kind={kind} size={17} /></span>
+              <span className="lr-pass__pin" />
             </div>
-          ) : null}
-          <div className="lr-ride__actions">
-            {rideDriverPhone && ridePhase !== 'in_trip' ? (
-              <a className="btn btn--primary btn--sm" href={`tel:+91${rideDriverPhone}`}><Icon name="phone" /> Call {rideFirst}</a>
+            <div className="lr-pass__driver">
+              <Avatar name={rideDriver.name} photoUrl={rideDriver.photoUrl} size={46} />
+              <span className="lr-pass__who">
+                <strong>{rideDriver.name}</strong>
+                <small>{rideDriver.rating != null ? `★ ${rideDriver.rating.toFixed(1)} · ` : ''}{rideDriver.vehicleModel || rideCab}</small>
+              </span>
+              {rideDriver.vehicleNumber ? <span className="lr-pass__plate">{rideDriver.vehicleNumber}</span> : null}
+            </div>
+            {rideShowOtp ? (
+              <div className="lr-pass__otp">
+                <span><strong>{t('Ride OTP')}</strong><small>{t(ridePhase === 'driver_arrived' ? 'Share it now to start your ride' : 'Share with your driver after you board')}</small></span>
+                <span className="lr-pass__digits num" role="img" aria-label={`${t('Ride OTP')} ${rideOtp ? rideOtp.split('').join(' ') : t('not available yet')}`}>
+                  {(rideOtp ?? '····').split('').map((digit, i) => <b key={i} aria-hidden="true">{digit}</b>)}
+                </span>
+              </div>
             ) : null}
-            <button type="button" className="btn btn--secondary btn--sm" onClick={() => navigate(`/ride/${rideId}`)}>{t('Ride details')}</button>
+            <div className="lr-pass__foot">
+              {rideDriverPhone && ridePhase !== 'in_trip' ? (
+                <a className="btn btn--primary btn--sm" href={`tel:+91${rideDriverPhone}`}><Icon name="phone" /> {t('Call {name}', { name: rideFirst })}</a>
+              ) : null}
+              <button type="button" className="btn btn--secondary btn--sm" onClick={() => navigate(`/ride/${rideId}`)}>{t('Ride details')}</button>
+            </div>
           </div>
           {rideCanCancel ? <button type="button" className="lr-ride__cancel" onClick={() => setCancelOpen(true)}>{t('Cancel ride')}</button> : null}
         </div>
