@@ -347,7 +347,7 @@
   line-height: 1.45;
 }
 .ps-note .icon { flex: none; margin-top: 1px; }
-.ps-note--error { background: color-mix(in srgb, var(--danger, #c8181f) 9%, transparent); color: var(--danger, #c8181f); }
+.ps-note--error { background: color-mix(in srgb, var(--danger, #e03a2e) 9%, transparent); color: var(--danger, #e03a2e); }
 .ps-loading { display: grid; gap: 10px; padding: 16px 4px; }
 .ps-loading i {
   display: block;
