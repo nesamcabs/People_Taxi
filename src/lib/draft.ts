@@ -41,6 +41,8 @@ export interface BookingDraft {
   forOther: boolean;
   passengerName: string;
   passengerMobile: string;
+  /** Dial code of the passenger's number; '+91' unless another is picked. */
+  passengerCode: string;
   /** Airport transfers: optional flight number (sent inside the notes). */
   flight: string;
   /** Local Rental package hours; null = the shortest package each car offers. */
@@ -83,6 +85,7 @@ export const EMPTY_DRAFT: BookingDraft = {
   forOther: false,
   passengerName: '',
   passengerMobile: '',
+  passengerCode: '+91',
   flight: '',
   rentalHours: null,
   multicity: false,
@@ -144,6 +147,7 @@ export function loadDraft(): BookingDraft {
       forOther: d.forOther === true,
       passengerName: typeof d.passengerName === 'string' ? d.passengerName.slice(0, 60) : '',
       passengerMobile: typeof d.passengerMobile === 'string' ? d.passengerMobile.slice(0, 16) : '',
+      passengerCode: typeof d.passengerCode === 'string' && /^\+\d{1,4}$/.test(d.passengerCode) ? d.passengerCode : '+91',
       flight: typeof d.flight === 'string' ? d.flight.slice(0, 12) : '',
       rentalHours: typeof d.rentalHours === 'number' && RENTAL_PACKAGE_HOURS.includes(d.rentalHours) ? d.rentalHours : null,
       multicity: d.multicity === true && d.tripType === 'Round Trip',

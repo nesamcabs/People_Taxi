@@ -6,12 +6,11 @@ import type { RideCategory } from '@core/types';
 import type { ServerCategoryQuote, ServerTimePackage } from '@core/services/quoteService';
 import { formatINR } from '@core/utils/format';
 import { Icon } from '@/components/Icon';
-import { ChooseHero } from './parts';
 import './roundVehicle.css';
 import { categoryName, categoryPhoto } from '@/lib/categories';
 import { FuelPick, type FuelChoice } from '@/shared/components/CabParts';
 import { packageClock, packageDay, packageRuleText } from '@core/utils/timePackages';
-import { msg, useT, type Translate } from '@/i18n';
+import { useT, type Translate } from '@/i18n';
 
 /** The short class name on a vehicle tab: "Sedan", "SUV", "Innova", "Crysta". */
 export function vehicleTabLabel(name: string): string {
@@ -130,7 +129,7 @@ export function RoundVehiclePackage(p: Props) {
 
   return (
     <section className="rvp" aria-labelledby="rvp-title">
-      <ChooseHero id="rvp-title" title={msg('Select Vehicle & Package')} sub={msg('Flexible duration · Clear kilometre limits')} />
+      <h2 id="rvp-title" className="rvp-title">{t('Select Vehicle & Package')}</h2>
 
       <div className="rvp__tabs" role="radiogroup" aria-label={t('Vehicle')}>
         {p.categories.map((c) => {
