@@ -228,3 +228,17 @@ html body .rvp .pkgs__fine li { display: block; font-size: .7rem; line-height: 1
 html body .rvp .pkgs__fine li svg, html body .rvp .pkgs__fine li > .icon { display: none !important; }
 html body .rvp .rvp__details { justify-self: center; min-height: 36px; padding: 0 16px; border: 1.5px solid var(--brand-line, #a9c8fb); background: #fff; box-shadow: none; color: var(--brand, #1665e8); font-size: .76rem; }
 html body .rvp .rvp__details:hover { border-color: var(--brand, #1665e8); box-shadow: none; }
+
+/* ── Inside the trip's own card: the fare details. ──────────────────────────────────── */
+html body .rvp .rvp__item { display: grid; min-width: 0; }
+html body .rvp .rvp__item:has(> .rvp__extra) > .rvp__pkg { border-bottom: 0; border-radius: 18px 18px 0 0; box-shadow: none; }
+html body .rvp .rvp__item:has(> .rvp__extra) > .rvp__pkg .rvp__body,
+html body .rvp .rvp__item:has(> .rvp__extra) > .rvp__pkg .rvp__note { border-radius: 0; }
+html body .rvp .rvp__extra { display: grid; gap: 0; min-width: 0; border-top: 1px solid #e6edfb; background: #fff; cursor: default; }
+html body .rvp .rvp__item > .rvp__extra { border: 1.5px solid var(--brand, #1665e8); border-top: 1px solid #e6edfb; border-radius: 0 0 18px 18px; box-shadow: 0 12px 22px -18px rgb(22 101 232 / .9); }
+html body .rvp .rvp__pkg--static .rvp__body { border-radius: 0; }
+html body .rvp .rvp__pkg--static .rvp__extra { border-radius: 0 0 16px 16px; }
+html body .rvp .rvp__extra .rvp__details { justify-self: stretch; justify-content: center; min-height: 40px; padding: 0 12px; border: 0; border-top: 2px dashed #cfdefc; border-radius: 0 0 15px 15px; background: #f6f9ff; box-shadow: none; font-size: .76rem; }
+html body .rvp .rvp__extra .rvp__details:hover { background: #eaf2ff; box-shadow: none; }
+html body .rvp .rvp__extra .rvp__details:focus-visible { outline-offset: -3px; }
+html body .rvp .rvp__tapfare { flex: none; padding: 2px 9px; border-radius: 999px; background: #eef4ff; color: var(--brand, #1665e8); font-size: .62rem; font-weight: 900; white-space: nowrap; }
