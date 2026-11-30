@@ -39,9 +39,9 @@ import { RideKindIcon } from '@/components/RideKindIcon';
 import { DriverCard } from '@/components/DriverCard';
 import { forKind, rideKind } from '@/lib/rideKind';
 import { msg, useT } from '@/i18n';
-import { wasScheduled } from '@/lib/schedule';
 import './findCab.css';
 import './localDone.css';
+import { isRideNow } from '@/lib/findingRide';
 
 const PHASE_TITLE: Record<TripRecord['phase'], string> = {
   awaiting_review: msg('Booking under review'),
@@ -76,10 +76,6 @@ function stagesDone(t: TripRecord): number {
  * it differently) a short city trip.
  */
 const isLocalTrip = (t: TripRecord): boolean => isLocalBooking(t);
-/** Ride now: booked for the earliest pickup (within about 45 minutes of booking). While no driver has it, the radar "finding your cab" shows. */
-function isRideNow(t: TripRecord): boolean {
-  return isLocalTrip(t) && !wasScheduled(t.id) && !!t.scheduledAt && !!t.createdAt && t.scheduledAt.getTime() - t.createdAt.getTime() <= 45 * 60 * 1000;
-}
 const FIND_COPY: Partial<Record<TripRecord['phase'], { title: string; note: (pickup: string) => string }>> = {
   awaiting_review: { title: msg('Finding your cab…'), note: (p) => `We’ve got your ride request from ${p}. Hang on while we find a cab near you.` },
   arranging: { title: msg('Finding a driver near you…'), note: (p) => `Your ride is confirmed. We’re finding the nearest driver to ${p}.` },

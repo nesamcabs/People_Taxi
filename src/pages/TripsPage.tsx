@@ -12,6 +12,7 @@ import { TourQuotes } from '@/components/TourQuotes';
 import { tripCategoryName, tripCategoryPhoto } from '@/lib/categories';
 import { statusTag } from '@/lib/driverNote';
 import './trips-corp.css';
+import { isFindingRide } from '@/lib/findingRide';
 import { useSeo } from '@/lib/seo';
 import { useAuth } from '@/state/Auth';
 import { useBooking } from '@/state/Booking';
@@ -150,7 +151,8 @@ export function TripsPage() {
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = trips.filter((t) => tabOfTrip(t) === tab && (!q || [t.pickup.name, t.drop.name, t.bookingId, t.categoryName].some((s) => s.toLowerCase().includes(q))));
+    // A "Ride now" still looking for its driver is not a booking to list yet; it joins Upcoming once one accepts.
+    const list = trips.filter((t) => tabOfTrip(t) === tab && !isFindingRide(t) && (!q || [t.pickup.name, t.drop.name, t.bookingId, t.categoryName].some((s) => s.toLowerCase().includes(q))));
     // Upcoming: soonest pickup first. History: newest first.
     const pickupAt = (t: TripRecord) => (t.scheduledAt ?? t.createdAt)?.getTime() ?? 0;
     const closedAt = (t: TripRecord) => (t.completedAt ?? t.cancelledAt ?? t.createdAt)?.getTime() ?? 0;

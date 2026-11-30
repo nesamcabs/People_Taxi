@@ -57,6 +57,8 @@ export function ReviewStep() {
   const initialPhone = splitPhone(profile?.phone ?? '');
   const [contactCode, setContactCode] = useState(initialPhone.code);
   const [contactNumber, setContactNumber] = useState(initialPhone.local);
+  // Booking for someone else puts the rider's own details away; they stay open when one of them still needs filling in.
+  const [keepBooker, setKeepBooker] = useState(false);
   const submittingRef = useRef(false);
   const termsRef = useRef<HTMLDivElement>(null);
 
@@ -75,6 +77,10 @@ export function ReviewStep() {
     passengerMobile,
     flight,
   } = draft;
+  const passengerCode = draft.passengerCode || '+91';
+  const passengerIndian = passengerCode === '+91';
+  // As written into the booking: an Indian number as before, any other with its country code in front.
+  const passengerNumber = passengerIndian || !passengerMobile ? passengerMobile : `${passengerCode} ${passengerMobile}`;
   const category = q.category;
   const { choices: payChoices } = usePaymentChoices(!!profile, { pickup, scheduledAt });
   const payChoice = payChoices.find((c) => c.id === payPick) ?? payChoices.find((c) => c.id === 'later') ?? payChoices[0]!;
@@ -160,15 +166,17 @@ export function ReviewStep() {
   const passengerError = forOther
     ? !passengerName.trim()
       ? msg('Enter the passenger’s name.')
-      : !isValidIndianMobile(passengerMobile.replace(/\s+/g, ''))
+      : passengerIndian && !isValidIndianMobile(passengerMobile.replace(/\s+/g, ''))
         ? msg('Enter the passenger’s 10-digit mobile number.')
-        : ''
+        : !passengerIndian && (passengerMobile.length < 6 || passengerMobile.length > 14)
+          ? msg('Enter a valid mobile number.')
+          : ''
     : '';
   const room = notesRoom({
     customerName: bookerNote,
     flight: airport ? flight : '',
     passengerName: forOther ? passengerName : '',
-    passengerMobile: forOther ? passengerMobile : '',
+    passengerMobile: forOther ? passengerNumber : '',
   });
   const morning = tripType === 'Round Trip' && !draft.multicity && q.selectedPackage?.kind === 'morning' ? q.selectedPackage : null;
   const cutoffKey = morning ? `${morning.id}|${morning.endAt}` : '';
@@ -186,8 +194,12 @@ export function ReviewStep() {
         : '') ||
       (!addOnsConfirmed ? msg('Confirming carrier and pet charges. Please retry if pricing is unavailable.') : nameError || contactError || emailError || passengerError ? msg('Check your contact details below.') : '');
 
+  const bookerMissing = !!(nameError || contactError || emailError);
+  const bookerHidden = forOther && !keepBooker;
+
   const submit = async () => {
     setTried(true);
+    if (forOther && bookerMissing) setKeepBooker(true);
     if (!termsAccepted || !cutoffAccepted) {
       termsRef.current?.querySelector<HTMLInputElement>(!cutoffAccepted && termsAccepted ? 'input[data-cutoff]' : 'input')?.focus();
       return;
@@ -212,7 +224,7 @@ export function ReviewStep() {
         customerName: bookerNote,
         flight: airport ? flight : '',
         passengerName: forOther ? passengerName : '',
-        passengerMobile: forOther ? passengerMobile : '',
+        passengerMobile: forOther ? passengerNumber : '',
         notes,
       });
       // Paying online: hold the "Booking confirmed" popup until the payment is done, and tell the server to wait for it as well.
@@ -328,73 +340,74 @@ export function ReviewStep() {
         <section className="cb__section rx" aria-label={t('Passenger & Contact Details')}>
           <h2 className="cb__h2">{t('Passenger information')}</h2>
           {/* One sheet, a line per detail: its icon, the small label and what was typed. */}
-          <div className="rx-sheet">
-            <div className={`rx-row${nameError && tried ? ' is-invalid' : ''}`}>
-              <span className="rx-row__icon" aria-hidden="true"><Icon name="user" size={17} /></span>
-              <div className="rx-row__body">
-                <label htmlFor="booking-name">{t('Full name')}</label>
-                <input
-                  id="booking-name"
-                  className="cb-input"
-                  type="text"
-                  autoComplete="name"
-                  autoCapitalize="words"
-                  placeholder={t('Your full name')}
-                  maxLength={60}
-                  value={customerName}
-                  aria-invalid={!!nameError && tried}
-                  onChange={(e) => update({ customerName: e.target.value })}
-                />
-              </div>
-            </div>
-            {tried && nameError ? <p className="cb-error">{t(nameError)}</p> : null}
-
-            <div className={`rx-row${contactError && tried ? ' is-invalid' : ''}`}>
-              <span className="rx-row__icon" aria-hidden="true"><Icon name="phone" size={17} /></span>
-              <div className="rx-row__body rx-row__body--code">
-                <label htmlFor="booking-country-code">{t('Code')}</label>
-                <div className="rx-code">
-                  <select id="booking-country-code" value={contactCode} onChange={(e) => setContactCode(e.target.value)}>
-                    {UNIQUE_DIAL_CODES.map((code) => <option key={code} value={code}>{code}</option>)}
-                  </select>
-                  <Icon name="chevron-down" size={14} />
+          {bookerHidden ? null : (
+            <div className="rx-sheet">
+              <div className={`rx-row${nameError && tried ? ' is-invalid' : ''}`}>
+                <span className="rx-row__icon" aria-hidden="true"><Icon name="user" size={17} /></span>
+                <div className="rx-row__body">
+                  <label htmlFor="booking-name">{t('Full name')}</label>
+                  <input
+                    id="booking-name"
+                    className="cb-input"
+                    type="text"
+                    autoComplete="name"
+                    autoCapitalize="words"
+                    placeholder={t('Your full name')}
+                    maxLength={60}
+                    value={customerName}
+                    aria-invalid={!!nameError && tried}
+                    onChange={(e) => update({ customerName: e.target.value })}
+                  />
                 </div>
               </div>
-              <div className="rx-row__body">
-                <label htmlFor="booking-mobile">{t('Contact number')}</label>
-                <input
-                  id="booking-mobile"
-                  className="cb-input"
-                  type="tel"
-                  inputMode="numeric"
-                  autoComplete="tel-national"
-                  placeholder={t('Mobile number')}
-                  value={contactNumber}
-                  aria-invalid={!!contactError && tried}
-                  onChange={(e) => setContactNumber(e.target.value.replace(/\D/g, '').slice(0, 14))}
-                />
-              </div>
-            </div>
-            {tried && contactError ? <p className="cb-error">{t(contactError)}</p> : null}
+              {tried && nameError ? <p className="cb-error">{t(nameError)}</p> : null}
 
-            <div className={`rx-row${emailError ? ' is-invalid' : ''}`}>
-              <span className="rx-row__icon" aria-hidden="true"><MailIcon /></span>
-              <div className="rx-row__body">
-                <label htmlFor="booking-email">{t('Email address (optional)')}</label>
-                <input
-                  id="booking-email"
-                  className="cb-input"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="name@example.com"
-                  value={email}
-                  aria-invalid={!!emailError}
-                  onChange={(e) => update({ email: e.target.value })}
-                />
+              <div className={`rx-row${contactError && tried ? ' is-invalid' : ''}`}>
+                <span className="rx-row__icon" aria-hidden="true"><Icon name="phone" size={17} /></span>
+                <div className="rx-row__body">
+                  <label htmlFor="booking-mobile">{t('Contact number')}</label>
+                  <div className="rx-pax">
+                    <div className="rx-code rx-code--mini">
+                      <select aria-label={t('Country code')} value={contactCode} onChange={(e) => setContactCode(e.target.value)}>
+                        {UNIQUE_DIAL_CODES.map((code) => <option key={code} value={code}>{code}</option>)}
+                      </select>
+                      <Icon name="chevron-down" size={12} />
+                    </div>
+                    <input
+                      id="booking-mobile"
+                      className="cb-input"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      placeholder={t('Mobile number')}
+                      value={contactNumber}
+                      aria-invalid={!!contactError && tried}
+                      onChange={(e) => setContactNumber(e.target.value.replace(/\D/g, '').slice(0, 14))}
+                    />
+                  </div>
+                </div>
               </div>
+              {tried && contactError ? <p className="cb-error">{t(contactError)}</p> : null}
+
+              <div className={`rx-row${emailError ? ' is-invalid' : ''}`}>
+                <span className="rx-row__icon" aria-hidden="true"><MailIcon /></span>
+                <div className="rx-row__body">
+                  <label htmlFor="booking-email">{t('Email address (optional)')}</label>
+                  <input
+                    id="booking-email"
+                    className="cb-input"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="name@example.com"
+                    value={email}
+                    aria-invalid={!!emailError}
+                    onChange={(e) => update({ email: e.target.value })}
+                  />
+                </div>
+              </div>
+              {emailError ? <p className="cb-error">{t(emailError)}</p> : null}
             </div>
-            {emailError ? <p className="cb-error">{t(emailError)}</p> : null}
-          </div>
+          )}
 
           <div className={`rx-other${forOther ? ' is-on' : ''}`}>
             <span id="cb-other-label">{t('Booking for someone else')}</span>
@@ -404,11 +417,16 @@ export function ReviewStep() {
               aria-checked={forOther}
               aria-labelledby="cb-other-label"
               className="cb-switch"
-              onClick={() => update({ forOther: !forOther })}
+              onClick={() => {
+                setKeepBooker(!forOther && bookerMissing);
+                update({ forOther: !forOther });
+              }}
             >
               <span className="cb-switch__thumb" />
             </button>
           </div>
+
+          {bookerHidden && contactNumber ? <p className="rx-updates">{t('Ride updates go to your number {phone}', { phone: `${contactCode} ${contactNumber}` })}</p> : null}
 
           {forOther ? (
             <div className="rx-sheet">
@@ -422,8 +440,21 @@ export function ReviewStep() {
               <div className={`rx-row${tried && passengerError ? ' is-invalid' : ''}`}>
                 <span className="rx-row__icon" aria-hidden="true"><Icon name="phone" size={17} /></span>
                 <div className="rx-row__body">
-                  <label htmlFor="booking-pax-mobile">{t('Passenger 10-digit mobile')}</label>
-                  <input id="booking-pax-mobile" className="cb-input" type="tel" inputMode="numeric" placeholder="9876543210" value={passengerMobile} onChange={(e) => update({ passengerMobile: e.target.value })} />
+                  <label htmlFor="booking-pax-mobile">{t('Passenger mobile number')}</label>
+                  {/* A small country code inside the same field, ahead of the number. */}
+                  <div className="rx-pax">
+                    <div className="rx-code rx-code--mini">
+                      <select
+                        aria-label={t('Country code')}
+                        value={passengerCode}
+                        onChange={(e) => update({ passengerCode: e.target.value, passengerMobile: passengerMobile.replace(/\D/g, '').slice(0, e.target.value === '+91' ? 10 : 14) })}
+                      >
+                        {UNIQUE_DIAL_CODES.map((code) => <option key={code} value={code}>{code}</option>)}
+                      </select>
+                      <Icon name="chevron-down" size={12} />
+                    </div>
+                    <input id="booking-pax-mobile" className="cb-input" type="tel" inputMode="numeric" placeholder={passengerIndian ? '9876543210' : t('Mobile number')} value={passengerMobile} onChange={(e) => update({ passengerMobile: e.target.value.replace(/\D/g, '').slice(0, passengerIndian ? 10 : 14) })} />
+                  </div>
                 </div>
               </div>
               {tried && passengerError ? <p className="cb-error">{t(passengerError)}</p> : null}

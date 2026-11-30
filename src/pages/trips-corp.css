@@ -13,7 +13,7 @@ html body .page--bookings .tabs--trips[data-pos='1'] { --i: 1; }
 html body .page--bookings .tabs--trips[data-pos='2'] { --i: 2; }
 html body .page--bookings .tabs--trips::before {
   content: ''; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: calc(3px + var(--i) * var(--step)); right: calc(3px + (2 - var(--i)) * var(--step));
-  border-radius: 999px; background: linear-gradient(120deg, #3b82f6, #155eef 55%, #0a3fb8); box-shadow: 0 6px 12px -6px rgb(21 94 239 / .85);
+  border-radius: 999px; background: var(--brand, #1665e8); box-shadow: 0 6px 12px -6px rgb(22 101 232 / .85);
   transition: right .24s cubic-bezier(.5, 0, .2, 1), left .5s cubic-bezier(.34, 1.56, .5, 1) .07s;
 }
 html body .page--bookings .tabs--trips[data-dir='back']::before { transition: left .24s cubic-bezier(.5, 0, .2, 1), right .5s cubic-bezier(.34, 1.56, .5, 1) .07s; }
@@ -38,21 +38,20 @@ html body .page--bookings .search input { font-size: .86rem; }
 .page--bookings .bk__link:focus-visible { outline: 2px solid var(--brand, #1665e8); outline-offset: -3px; }
 
 /* Blue top, in the same blue as the selected tab and the buttons: date and status, then From → To along a dashed road.
-   Red for a cancelled booking. */
+   The theme's navy for a cancelled booking. Theme colours only: blue, navy and taxi yellow. */
 .page--bookings .bk__head {
   display: block; padding: 8px 10px 9px 12px; color: #fff;
-  background: radial-gradient(70% 90% at 100% 0, rgb(255 255 255 / .2), transparent 70%), linear-gradient(135deg, #2a7bff 0%, var(--brand, #1665e8) 55%, #0f52c4 100%);
+  background: var(--brand, #1665e8);
 }
-.page--bookings .bk--bad .bk__head { background: linear-gradient(135deg, #4c0519 0%, #9f1239 58%, #e11d48 100%); }
+.page--bookings .bk--bad .bk__head { background: var(--ink, #0c1b3d); }
 .page--bookings .bk__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .page--bookings .bk__when { display: inline-flex; align-items: center; gap: 5px; min-width: 0; color: rgb(255 255 255 / .86); font-size: .68rem; font-weight: 800; }
 .page--bookings .bk__tag {
   display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 2px 9px 2px 8px; border-radius: 999px; background: #fff;
-  color: #0f52c4; font-size: .55rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap;
+  color: var(--ink, #0c1b3d); font-size: .55rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap;
 }
-/* The words stay in the theme blue; the dot alone shows the status colour. */
-.page--bookings .bk__tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--dot, currentColor); }
-.page--bookings .bk--bad .bk__tag { color: #a81e35; }
+/* The status is named in the tag; its dot stays in the theme blue. */
+.page--bookings .bk__tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--brand, #1665e8); }
 .page--bookings .bk__route { display: grid; grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr); align-items: center; gap: 6px; margin-top: 7px; }
 .page--bookings .bk__from,
 .page--bookings .bk__to { display: grid; min-width: 0; }
@@ -63,7 +62,7 @@ html body .page--bookings .search input { font-size: .86rem; }
 .page--bookings .bk__road::before { content: ''; position: absolute; left: 7px; right: 7px; top: 50%; height: 2px; margin-top: -1px; background: repeating-linear-gradient(90deg, rgb(255 255 255 / .75) 0 5px, transparent 5px 9px); }
 .page--bookings .bk__road::after {
   content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 7px; margin-top: -3.5px;
-  background: radial-gradient(circle, #34d399 3px, transparent 3.5px) left / 7px 7px no-repeat, radial-gradient(circle, #fb7185 3px, transparent 3.5px) right / 7px 7px no-repeat;
+  background: radial-gradient(circle, #fff 3px, transparent 3.5px) left / 7px 7px no-repeat, radial-gradient(circle, var(--sun, #ffc53d) 3px, transparent 3.5px) right / 7px 7px no-repeat;
 }
 .page--bookings .bk__road > span { position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--brand, #1665e8); box-shadow: 0 0 0 3px rgb(255 255 255 / .2); }
 
@@ -80,11 +79,11 @@ html body .page--bookings .search input { font-size: .86rem; }
 .page--bookings .bk__cab small { padding: 0 7px; border-radius: 999px; background: #eef2fa; }
 .page--bookings .bk__fare { flex: none; justify-items: end; }
 .page--bookings .bk__fare strong { color: var(--brand, #1665e8); font-size: 1.05rem; font-weight: 900; line-height: 1.25; }
-.page--bookings .bk--bad .bk__fare strong { color: #9f1239; }
+.page--bookings .bk--bad .bk__fare strong { color: var(--ink, #0c1b3d); }
 .page--bookings .bk small { color: #5d6980; font-size: .62rem; font-weight: 800; line-height: 1.6; }
 .page--bookings .bk .bk__route small { color: rgb(255 255 255 / .66); font-size: .5rem; line-height: 1.5; }
-.page--bookings .bk small.pay-success { color: #14713c; }
-.page--bookings .bk small.pay-danger { color: #b3261e; }
+.page--bookings .bk small.pay-success { color: var(--brand-ink, #0b3a94); }
+.page--bookings .bk small.pay-danger { color: var(--danger-ink, #b42318); }
 
 /* Boarding OTP: a soft strip with a shield badge, each digit on its own white key in the theme blue. */
 .page--bookings .bk__otp { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-block: 1px solid #d6e3fb; background: linear-gradient(120deg, #f4f8ff, #e6efff); }
@@ -103,11 +102,11 @@ html body .page--bookings .search input { font-size: .86rem; }
 }
 .page--bookings .bk__act:hover { text-decoration: none; background: #f2f6ff; }
 .page--bookings .bk__act:active { transform: scale(.94); transition-duration: .08s; }
-.page--bookings .bk__act--danger { border-color: #f3cccc; color: #b3261e; }
-.page--bookings .bk__act--danger:hover { background: #fff5f4; }
-.page--bookings .bk__act--view { margin-left: auto; gap: 8px; padding: 0 4px 0 14px; border: 0; background: linear-gradient(120deg, #3b82f6, #155eef 55%, #0a3fb8); color: #fff; box-shadow: 0 8px 14px -9px rgb(21 94 239 / .9); }
-.page--bookings .bk__act--view:hover { background: linear-gradient(120deg, #2f74ee, #0f52d6 55%, #08328f); color: #fff; }
-.page--bookings .bk__act--view > .icon { box-sizing: border-box; width: 24px !important; height: 24px !important; padding: 5.5px; border-radius: 50%; background: #fff; color: #155eef; }
+.page--bookings .bk__act--danger { border-color: var(--brand-line, #a9c8fb); color: var(--ink, #0c1b3d); }
+.page--bookings .bk__act--danger:hover { border-color: var(--ink, #0c1b3d); background: var(--brand-soft, #edf4ff); }
+.page--bookings .bk__act--view { margin-left: auto; gap: 8px; padding: 0 4px 0 14px; border: 0; background: var(--brand, #1665e8); color: #fff; box-shadow: 0 8px 14px -9px rgb(22 101 232 / .9); }
+.page--bookings .bk__act--view:hover { background: var(--brand-hover, #0f52c4); color: #fff; }
+.page--bookings .bk__act--view > .icon { box-sizing: border-box; width: 24px !important; height: 24px !important; padding: 5.5px; border-radius: 50%; background: #fff; color: var(--brand, #1665e8); }
 .page--bookings .bk__act:focus-visible { outline: 2px solid var(--brand, #1665e8); outline-offset: 2px; }
 
 @media (max-width: 359.98px) {

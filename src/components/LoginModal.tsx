@@ -39,6 +39,19 @@ export function Agreement({ className = 'login-modal__agree' }: { className?: st
   );
 }
 
+/** The People Taxi logo above a short road, with a cab running along it. */
+function SignInBrand() {
+  return (
+    <span className="lg-brand" aria-hidden="true">
+      <img src="/brand/peopletaxi-transparent.webp" alt="" width={92} height={30} />
+      <span className="lg-brand__road">
+        <i><Icon name="car" size={12} /></i>
+        <b />
+      </span>
+    </span>
+  );
+}
+
 export function LoginModal() {
   const { isLoginModalOpen, closeLoginModal, loginModalOptions, state } = useAuth();
   const { online } = useOnline();
@@ -139,10 +152,10 @@ export function LoginModal() {
     const nameErr = profileTouched && !isValidName(name) ? t('Enter your full name (2–60 characters).') : '';
     const emailErr = profileTouched && email.trim() && !isValidEmail(email) ? t('Enter a valid email address.') : '';
     return (
-      <Dialog title={t('Almost there')} onClose={closeLoginModal}>
+      <Dialog className="dlg-signin" title={t('Almost there')} onClose={closeLoginModal}>
         <div className="login-modal">
           <div className="login-modal__head">
-            <img className="login-modal__art" src="/art/profile-setup.webp" alt="" width={80} height={80} />
+            <SignInBrand />
             <p className="login-modal__sub">
               {t('Tell us who’s travelling. Your number {phone} is verified.', { phone: formatPhone(state.user.phoneNumber ?? '') })}
             </p>
@@ -190,7 +203,7 @@ export function LoginModal() {
   // If account is on hold
   if (state.status === 'on-hold') {
     return (
-      <Dialog title={t('Account on hold')} onClose={closeLoginModal}>
+      <Dialog className="dlg-signin" title={t('Account on hold')} onClose={closeLoginModal}>
         <div className="login-modal">
           <Notice tone="warning">
             {t('Your account is currently on hold. Please call customer support for assistance.')}
@@ -208,12 +221,12 @@ export function LoginModal() {
   const dialogTitle = t(loginModalOptions?.title || (step === 'phone' ? msg('Sign in to book') : msg('Enter the code')));
 
   return (
-    <Dialog title={dialogTitle} onClose={closeLoginModal}>
+    <Dialog className="dlg-signin" title={dialogTitle} onClose={closeLoginModal}>
       <div className="login-modal">
         {step === 'phone' ? (
           <>
             <div className="login-modal__head">
-              <img className="login-modal__art" src="/art/welcome.webp" alt="" width={80} height={80} />
+              <SignInBrand />
               <p className="login-modal__sub">
                 {t(loginModalOptions?.subtitle || msg('Enter your mobile number to sign in or create your People Taxi account.'))}
               </p>
@@ -240,7 +253,7 @@ export function LoginModal() {
         ) : (
           <>
             <div className="login-modal__head">
-              <img className="login-modal__art" src="/art/phone-verification.webp" alt="" width={80} height={80} />
+              <SignInBrand />
               <p className="login-modal__sub">
                 {t('We sent a 6-digit code to {phone}.', { phone: `${countryCode} ${mobile}` })}
               </p>

@@ -48,6 +48,8 @@ import { RideKindIcon } from '@/components/RideKindIcon';
 import { forKind, rideKind } from '@/lib/rideKind';
 import { useNearbyDrivers, type NearbyDot } from '@/lib/nearbyDrivers';
 import { cabArt, cabDotHtml, cabDotKey, mostKind } from './cabDots';
+import { isFindingRide } from '@/lib/findingRide';
+import { clearLocalSpots, loadLocalSpots, saveLocalSpots, type LocalSpots } from '@/lib/localSheetMemory';
 import './localRentals.css';
 
 type Mode = 'hourly' | 'pickup';
@@ -407,7 +409,7 @@ function LocalRentalsSheet() {
   const [params, setParams] = useSearchParams();
   const { draft, update, reset, route, categories, categoryStatus, serverLead } = useBooking();
   const q = useBookingQuote();
-  const { profile } = useCustomerData();
+  const { profile, trips } = useCustomerData();
   const { state: auth, openLoginModal } = useAuth();
   const { position, locate, locating, error: locationError, permission } = useDeviceLocation(true, true);
   useEffect(() => { void locate(); }, [locate]);
@@ -422,18 +424,24 @@ function LocalRentalsSheet() {
   const minLead = localLeadMinutes(serverLead);
   const resume = !!draft.pickupWhen && !!real(draft.pickup) && (mode === 'hourly' ? draft.tripType === 'Local Rental' : draft.tripType === 'One Way' && !!real(draft.drop));
   const upcoming = draft.scheduledAt && draft.scheduledAt.getTime() > Date.now() ? draft.scheduledAt : null;
-  const [pickup, setPickup] = useState<GeoPlace | null>(resume ? real(draft.pickup) : null);
-  const [drop, setDrop] = useState<GeoPlace | null>(resume && mode === 'pickup' ? real(draft.drop) : null);
-  const [hours, setHours] = useState<number | null>(draft.tripType === 'Local Rental' ? draft.rentalHours ?? null : null);
+  // What was chosen here before the rider left (a tap on Rental, the menu, another tab), for each of the two services.
+  const [keptAtOpen] = useState<LocalSpots>(() => loadLocalSpots());
+  const kept = useRef<LocalSpots>(keptAtOpen);
+  const [was] = useState(() => keptAtOpen[mode] ?? null);
+  // The cab picked back then: chosen again as soon as its fare is in.
+  const wantedCab = useRef(was?.categoryId ?? '');
+  const [pickup, setPickup] = useState<GeoPlace | null>(was ? was.pickup : resume ? real(draft.pickup) : null);
+  const [drop, setDrop] = useState<GeoPlace | null>(was ? was.drop : resume && mode === 'pickup' ? real(draft.drop) : null);
+  const [hours, setHours] = useState<number | null>(was?.hours ?? (draft.tripType === 'Local Rental' ? draft.rentalHours ?? null : null));
   const [nowMs, setNowMs] = useState(() => Date.now());
   // The scheduled date and time; null = "Ride now", and the fields follow the clock.
   // A schedule of this same trip is kept across signing in.
-  const [chosen, setChosen] = useState<{ date: string; time: string } | null>(() => (resume && draft.pickupWhen === 'later' && upcoming && !scheduleProblem(upcoming, Date.now(), minLead) ? { date: toDateInput(upcoming), time: toTimeInput(upcoming) } : null));
+  const [chosen, setChosen] = useState<{ date: string; time: string } | null>(() => (was ? was.chosen : resume && draft.pickupWhen === 'later' && upcoming && !scheduleProblem(upcoming, Date.now(), minLead) ? { date: toDateInput(upcoming), time: toTimeInput(upcoming) } : null));
   const scheduleOpen = chosen !== null;
   const when: 'now' | 'later' = chosen ? 'later' : 'now';
   const date = chosen?.date ?? toDateInput(new Date(nowMs));
   const time = chosen?.time ?? toTimeInput(new Date(nowMs));
-  const [stage, setStage] = useState<Stage>(resume ? 'when' : 'pickup');
+  const [stage, setStage] = useState<Stage>(was ? was.stage : resume ? 'when' : 'pickup');
   // A drop outside the city: ask whether to book it as Outstation instead (the place is kept until the rider answers).
   const [outstationAsk, setOutstationAsk] = useState<GeoPlace | null>(null);
   const [booking, setBooking] = useState(false);
@@ -470,7 +478,7 @@ function LocalRentalsSheet() {
   const seq = useRef(0);
   const resolveToken = useRef(0);
   const dock = useRef<HTMLDivElement>(null);
-  const userMoved = useRef(false);
+  const userMoved = useRef(!!was);
   const { push } = useToasts();
 
   // ── Ride now, after booking: the ride lives on this same page (?ride=<id>, so a refresh keeps it) ──
@@ -584,6 +592,22 @@ function LocalRentalsSheet() {
     if (m === mode) return;
     setMode(m);
     setError('');
+    // Chosen before: it opens just as it was left.
+    const left = kept.current[m];
+    if (left?.pickup && left.stage !== 'pickup') {
+      resolveToken.current += 1;
+      setResolving(false);
+      userMoved.current = true;
+      wantedCab.current = left.categoryId;
+      setPickup(left.pickup);
+      setDrop(left.drop);
+      setHours(left.hours);
+      setChosen(left.chosen);
+      setStage(left.stage);
+      if (left.stage === 'drop') { setCand(left.drop); flyTo(left.drop ?? left.pickup, 14); }
+      return;
+    }
+    wantedCab.current = '';
     // Either mode starts by asking the pickup (the one chosen before is prefilled, one tap to confirm). Pickup & Drop then asks the drop again.
     if (m === 'pickup') setDrop(null);
     enter('pickup');
@@ -592,6 +616,20 @@ function LocalRentalsSheet() {
   // happens, so follow the URL here (the in-sheet Pickup & Drop / Hourly Rental switch is gone).
   const urlMode: Mode = params.get('mode') === 'hourly' ? 'hourly' : 'pickup';
   useEffect(() => { switchMode(urlMode); }, [urlMode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Keep what is chosen as it changes. Not while a booked ride is on screen.
+  useEffect(() => {
+    if (rideId || !pickup) return;
+    const categoryId = wantedCab.current || (stage === 'when' ? draft.categoryId : kept.current[mode]?.categoryId ?? '');
+    kept.current = { ...kept.current, [mode]: { pickup, drop: mode === 'pickup' ? drop : null, stage, hours, chosen, categoryId } };
+    saveLocalSpots(kept.current);
+  }, [rideId, mode, pickup, drop, stage, hours, chosen, draft.categoryId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A cab still being found belongs on this sheet: coming back (or tapping its service again) shows the search, not a new booking.
+  const searchingId = trips.find((x) => isFindingRide(x) && (x.tripType === 'Local Rental' ? 'hourly' : 'pickup') === urlMode)?.id ?? '';
+  useEffect(() => {
+    if (!rideId && searchingId && mode === urlMode) setParams({ mode: urlMode, ride: searchingId }, { replace: true });
+  }, [rideId, searchingId, mode, urlMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const confirmStage = () => {
     setApprox('');
@@ -714,6 +752,12 @@ function LocalRentalsSheet() {
   // off when Schedule is open, and on Hourly Rental.
   useEffect(() => {
     if (stage !== 'when' || !q.entries.size) return;
+    const again = cabs.find((c) => c.id === wantedCab.current);
+    if (again && fareOf(again.id) && !barred(again)) {
+      wantedCab.current = '';
+      if (draft.categoryId !== again.id) update({ categoryId: again.id });
+      return;
+    }
     const current = categories.find((c) => c.id === draft.categoryId);
     if (fareOf(draft.categoryId) && !(current && barred(current))) return;
     const first = cabs.find((c) => !!fareOf(c.id));
@@ -791,6 +835,8 @@ function LocalRentalsSheet() {
         brand: 'peopletaxi',
       });
       reset();
+      kept.current = {};
+      clearLocalSpots();
       if (when === 'now') {
         // For now: stay right here. The map's pickup starts its radar while a cab is found, and the driver and cab show in this sheet.
         setPeek(false);
@@ -1008,30 +1054,43 @@ function LocalRentalsSheet() {
               <span className="lr-pass__car"><RideKindIcon kind={kind} size={17} /></span>
               <span className="lr-pass__pin" />
             </div>
-            <div className="lr-pass__driver">
-              <Avatar name={rideDriver.name} photoUrl={rideDriver.photoUrl} size={46} />
-              <span className="lr-pass__who">
-                <strong>{rideDriver.name}</strong>
-                <small>{rideDriver.rating != null ? `★ ${rideDriver.rating.toFixed(1)} · ` : ''}{rideDriver.vehicleModel || rideCab}</small>
-              </span>
-              {rideDriver.vehicleNumber ? <span className="lr-pass__plate">{rideDriver.vehicleNumber}</span> : null}
-            </div>
-            {rideShowOtp ? (
-              <div className="lr-pass__otp">
-                <span><strong>{t('Ride OTP')}</strong><small>{t(ridePhase === 'driver_arrived' ? 'Share it now to start your ride' : 'Share with your driver after you board')}</small></span>
-                <span className="lr-pass__digits num" role="img" aria-label={`${t('Ride OTP')} ${rideOtp ? rideOtp.split('').join(' ') : t('not available yet')}`}>
-                  {(rideOtp ?? '····').split('').map((digit, i) => <b key={i} aria-hidden="true">{digit}</b>)}
+            <div className="lr-pass__card">
+              <div className="lr-pass__driver">
+                <Avatar name={rideDriver.name} photoUrl={rideDriver.photoUrl} size={44} />
+                <span className="lr-pass__who">
+                  <strong>{rideDriver.name}</strong>
+                  <small>{rideDriver.rating != null ? `★ ${rideDriver.rating.toFixed(1)} · ` : ''}{rideDriver.vehicleModel || rideCab}</small>
                 </span>
+                {rideDriver.vehicleNumber ? <span className="lr-pass__plate">{rideDriver.vehicleNumber}</span> : null}
               </div>
-            ) : null}
-            <div className="lr-pass__foot">
-              {rideDriverPhone && ridePhase !== 'in_trip' ? (
-                <a className="btn btn--primary btn--sm" href={`tel:+91${rideDriverPhone}`}><Icon name="phone" /> {t('Call {name}', { name: rideFirst })}</a>
+              {rideShowOtp ? (
+                <div className="lr-pass__otp">
+                  <span><strong>{t('Ride OTP')}</strong><small>{t(ridePhase === 'driver_arrived' ? 'Share it now to start your ride' : 'Share with your driver after you board')}</small></span>
+                  <span className="lr-pass__digits num" role="img" aria-label={`${t('Ride OTP')} ${rideOtp ? rideOtp.split('').join(' ') : t('not available yet')}`}>
+                    {(rideOtp ?? '····').split('').map((digit, i) => <b key={i} aria-hidden="true">{digit}</b>)}
+                  </span>
+                </div>
               ) : null}
-              <button type="button" className="btn btn--secondary btn--sm" onClick={() => navigate(`/ride/${rideId}`)}>{t('Ride details')}</button>
+            </div>
+            <div className="lr-pass__keys">
+              {rideDriverPhone && ridePhase !== 'in_trip' ? (
+                <a className="lr-pass__key is-call" href={`tel:+91${rideDriverPhone}`} aria-label={t('Call {name}', { name: rideFirst })}>
+                  <i aria-hidden="true"><Icon name="phone" size={18} /></i>
+                  <span>{t('Call')}</span>
+                </a>
+              ) : null}
+              <button type="button" className="lr-pass__key" onClick={() => navigate(`/ride/${rideId}`)}>
+                <i aria-hidden="true"><Icon name="info" size={18} /></i>
+                <span>{t('Ride details')}</span>
+              </button>
+              {rideCanCancel ? (
+                <button type="button" className="lr-pass__key is-cancel" onClick={() => setCancelOpen(true)}>
+                  <i aria-hidden="true"><Icon name="close" size={18} /></i>
+                  <span>{t('Cancel ride')}</span>
+                </button>
+              ) : null}
             </div>
           </div>
-          {rideCanCancel ? <button type="button" className="lr-ride__cancel" onClick={() => setCancelOpen(true)}>{t('Cancel ride')}</button> : null}
         </div>
       ) : rideClosed ? (
         <div className="lr-ride lr-ride--end">
@@ -1078,7 +1137,7 @@ function LocalRentalsSheet() {
             const on = c.id === draft.categoryId && !!fq;
             const km = fq?.includedKm ? `${+fq.includedKm.toFixed(1)} km incl.` : '';
             const hrs = mode === 'hourly' && q.entries.get(c.id)?.rentalHours ? `${q.entries.get(c.id)!.rentalHours} hr` : '';
-            const pick = () => { update({ categoryId: c.id }); setError(''); };
+            const pick = () => { wantedCab.current = ''; update({ categoryId: c.id }); setError(''); };
             return (
               <div key={c.id} className={`lr-cab ${on ? 'is-on' : ''} ${fq ? '' : 'is-off'}`}>
                 {/* The cab photo opens its fare breakdown (and picks the cab); the rest of the row just picks it. */}

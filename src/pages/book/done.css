@@ -45,6 +45,13 @@
 .dn-card__stub dt { color: #7b879d; font-size: .56rem; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
 .dn-card__stub dd { margin: 3px 0 0; color: #0f1f3d; font-size: .82rem; font-weight: 900; line-height: 1.3; overflow-wrap: break-word; }
 
+/* The vehicle takes a whole row; the service and the payment sit side by side under it. */
+.dn-card__stub > div:nth-child(3) { grid-column: 1 / -1; }
+.dn-card__stub > div:nth-child(3) { border-left: 0; }
+.dn-card__stub > div:nth-child(4) { border-left: 0; border-top: 1px solid #e3eaf7; }
+.dn-card__stub > div:nth-child(5) { border-left: 1px solid #e3eaf7; border-top: 1px solid #e3eaf7; }
+.dn-card__stub dd { text-wrap: balance; }
+
 /* ── What happens next ── */
 .dn-next { padding: 14px 16px 6px; border: 1px solid #e3e8f1; border-radius: 20px; background: #fff; }
 .dn-next h2 { margin: 0 0 12px; font-size: .72rem; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
