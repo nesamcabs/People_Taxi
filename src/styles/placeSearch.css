@@ -42,8 +42,11 @@
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
-/* Header: a soft brand wash with a curved foot; the search card sits under the centred title. */
+/* Header: a soft brand wash with a curved foot; the back button and search card share one row. */
 .ps-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex: none;
   padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 14px;
   border-radius: 0 0 22px 22px;
@@ -52,21 +55,9 @@
   position: relative;
   z-index: 1;
 }
-/* The empty third column is as wide as the back button, so the title is centred on the screen. */
-.ps-bar__top { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; margin-bottom: 12px; }
-.ps-bar h2.ps-bar__title {
-  margin: 0;
-  color: var(--brand-ink, var(--ink));
-  font-family: var(--font-display, var(--font));
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-  text-align: center;
-}
-.ps-bar h2.ps-bar__title::after { content: none; }
 .ps-page .ps-back {
   display: grid;
+  flex: none;
   place-items: center;
   width: 40px;
   height: 40px;
@@ -84,6 +75,7 @@
 .ps-page .ps-back:active { transform: scale(0.93); }
 .ps-search {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 10px;
   min-width: 0;
@@ -154,11 +146,9 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
-/* Keyboard up: the header tightens to make room for the suggestions. The back button and title stay. */
+/* Keyboard up: the header tightens to make room for the suggestions. The back button stays. */
 .ps-page.is-compact .ps-bar { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); padding-bottom: 8px; border-radius: 0 0 16px 16px; }
-.ps-page.is-compact .ps-bar__top { grid-template-columns: 34px minmax(0, 1fr) 34px; margin-bottom: 6px; }
 .ps-page.is-compact .ps-back { width: 34px; height: 34px; border-radius: 11px; }
-.ps-page.is-compact .ps-bar__title { font-size: 1rem; }
 .ps-page.is-compact .ps-search { height: 46px; border-radius: 15px; }
 .ps-page.is-compact .ps-search__mark { width: 33px; height: 33px; border-radius: 10px; }
 

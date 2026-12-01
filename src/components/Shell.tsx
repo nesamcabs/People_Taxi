@@ -13,6 +13,7 @@ import { Icon } from './Icon';
 import { BrandIcon } from './BrandIcon';
 import { SERVICE_BAR, isBarActive, useActiveService, type BarId } from './serviceBar';
 import { RideBanner } from './RideBanner';
+import { RatingPopup } from './RatingPopup';
 import { BellRingIcon, BookingIcon, MenuIcon, SupportChatIcon } from './HeaderIcons';
 import { RouteErrorBoundary } from '@/shared/components/RouteErrorBoundary';
 import { SideDrawer } from './SideDrawer';
@@ -332,6 +333,9 @@ function ProfileMenu() {
           </Link>
           <Link role="menuitem" to="/account/places">
             <Icon name="saved-place" /> {t('Saved places')}
+          </Link>
+          <Link role="menuitem" to="/account/wallet">
+            <Icon name="wallet" /> {t('My wallet')}
           </Link>
           <Link role="menuitem" to="/account/payments">
             <BrandIcon name="payments" size={22} /> {t('Payments')}
@@ -685,6 +689,8 @@ export function Shell() {
       </Suspense>
 
       {!isFlow ? <BottomNav /> : null}
+      {/* Asks for a rating after a completed trip; stays away from the choose-a-cab and review steps. */}
+      <RatingPopup blocked={hideHeader} />
       <SideDrawer open={menuOpen} onClose={() => setMenuOpen(false)} brand={<Brand />} />
       {/* Support lives in the header (Ask AI / Call us): no floating buttons to cover fares or actions. */}
       <AiChatbot

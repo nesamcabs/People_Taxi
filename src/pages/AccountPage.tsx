@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useState, type CSSProperties, typ
 import { Link } from 'react-router-dom';
 import { useCustomerData } from '@core/context/CustomerData';
 import { COMPANY_LEGAL_NAME } from '@core/config/constants';
-import { formatINR, formatPhone } from '@core/utils/format';
+import { formatPhone } from '@core/utils/format';
+import { WalletPocket } from '@/components/WalletPocket';
 import { Button, Dialog, EmptyState, Notice, PageHead } from '@/components/ui';
 import { Icon } from '@/components/Icon';
 import { BrandIcon, type BrandIconName } from '@/components/BrandIcon';
@@ -175,6 +176,9 @@ export function AccountPage({ variant = 'page', onClose }: { variant?: 'page' | 
 
         <div className={`account ${inDrawer ? 'account--drawer' : ''}`}>
           <aside className="account__side">
+            {/* The wallet, at the top of the profile, above the profile card, in the drawer and on the page. */}
+            <WalletPocket balance={profile.walletBalance} holder={profile.name} to="/account/wallet" onOpen={onClose} />
+
             {/* The profile card: name and number (tap to edit, no separate pencil). The editor opens under it and holds the
                 personal details and the emergency contact. */}
             <section className="profile-card profile-card--combined" aria-label={t('Your profile')}>
@@ -217,16 +221,6 @@ export function AccountPage({ variant = 'page', onClose }: { variant?: 'page' | 
                 </div>
               ) : null}
             </section>
-
-            {/* Refund credits live on the Payments page; the drawer stays a short menu. */}
-            {inDrawer ? null : (
-            <Link className="credit-row" to="/account/payments">
-              <Icon name="wallet" size={18} />
-              <span>{t('Refund credits')}</span>
-              <strong className="num">{formatINR(profile.walletBalance)}</strong>
-              <Icon name="chevron-right" size={16} />
-            </Link>
-            )}
           </aside>
 
           <div className="account__groups">

@@ -17,14 +17,8 @@ html body .ride--corp.ride--local.ride--done .lride-done h2 { margin: 0; color: 
 html body .ride--corp.ride--local.ride--done .lride-done p.muted { margin: 2px 0 0; color: rgb(255 255 255 / .82); font-size: .7rem; font-weight: 700; }
 
 /* ── Rating ───────────────────────────────────────────────────────────── */
-html body .ride--corp.ride--local.ride--done .rating { justify-items: center; gap: 8px; padding: 12px 14px; border: 1px solid var(--dn-line); border-radius: 18px; background: #fff; box-shadow: none; text-align: center; }
-html body .ride--corp.ride--local.ride--done .rating__row,
-html body .ride--corp.ride--local.ride--done .rating__tags { justify-content: center; }
-html body .ride--corp.ride--local.ride--done .rating textarea { text-align: center; }
-/* Already rated: one slim strip. */
-html body .ride--corp.ride--local.ride--done .rating--done { gap: 0; padding: 7px 14px 8px; background: #f6f9ff; }
-html body .ride--corp.ride--local.ride--done .rating__stars { justify-content: center; margin: 0; font-size: 1.15rem; line-height: 1.3; letter-spacing: .12em; }
-html body .ride--corp.ride--local.ride--done .rating--done p.muted { margin: 0; font-size: .7rem; font-weight: 800; }
+/* The card's frame only; its inside is rating.css. */
+html body .ride--corp.ride--local.ride--done .rating { border: 1px solid var(--dn-line); border-radius: 18px; background: #fff; box-shadow: none; }
 
 /* ── The trip: reference, pickup and drop side by side, three facts ───── */
 html body .ride--corp.ride--local.ride--done .lride-trip { gap: 10px; padding: 11px 12px 12px; border: 1px solid var(--dn-line); border-radius: 18px; }

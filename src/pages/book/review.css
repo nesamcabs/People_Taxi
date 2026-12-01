@@ -971,7 +971,7 @@ html body .cb .cb-bar .cb-total .cb-total__was::after { content: ''; position: a
 html body .cb .cb-bar .cb-total .cb-total__pay { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 6px; align-self: stretch; min-width: 0; padding: 0 12px; }
 html body .cb .cb-bar .cb-total.has-offer .cb-total__pay { justify-content: flex-end; margin-left: 10px; padding-left: 17px; background: #eaf1ff; clip-path: polygon(13px 0, 100% 0, 100% 100%, 0 100%); }
 html body .cb .cb-bar .cb-total small { display: flex; align-items: center; gap: 4px; min-width: 0; margin: 0; color: #1b47a8; font-size: .56rem; font-weight: 900; letter-spacing: .09em; line-height: 1.5; white-space: nowrap; }
-html body .cb .cb-bar .cb-total small .icon { flex: none; color: var(--rtk-blue); }
+html body .cb .cb-bar .cb-total small .icon { flex: none; width: 12px; height: 12px; color: var(--rtk-blue); }
 html body .cb .cb-bar .cb-total strong { flex: none; color: var(--rtk-blue); font-size: 1.22rem; font-weight: 900; line-height: 1.2; white-space: nowrap; }
 
 /* A narrow strip: everything draws in so that it stays on one line. */

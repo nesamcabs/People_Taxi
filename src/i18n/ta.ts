@@ -6,11 +6,13 @@
 import { TA_BOOKING } from './ta.booking';
 import { TA_TRIPS } from './ta.trips';
 import { TA_HOME } from './ta.home';
+import { TA_WALLET } from './ta.wallet';
 
 export const TA: Record<string, string> = {
   ...TA_BOOKING,
   ...TA_TRIPS,
   ...TA_HOME,
+  ...TA_WALLET,
   // ── Shared ───────────────────────────────────────────────────────────────────────────────────────────────────────
   Back: 'பின்செல்',
   Optional: 'விருப்பம்',

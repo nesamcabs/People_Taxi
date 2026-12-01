@@ -265,8 +265,8 @@ export function RoundVehiclePackage(p: Props) {
 
       <div className="pkgs__fine">
         <ul>
-          <li><Icon name="info" size={14} /> <span>{t('Toll, parking & state permit tax extra.')}</span></li>
-          <li><Icon name="info" size={14} /> <span>{t('Your package is the minimum charge; a longer or farther trip moves to the next package.')}</span></li>
+          <li><Icon name="coins" size={14} /> <span>{t('Toll, parking & state permit tax extra.')}</span></li>
+          <li><Icon name="route" size={14} /> <span>{t('Your package is the minimum charge; a longer or farther trip moves to the next package.')}</span></li>
         </ul>
         {selected && !hasCard ? (
           <button type="button" className="rvp__details" onClick={() => p.onFareDetails(selected)}>

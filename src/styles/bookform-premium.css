@@ -30,11 +30,6 @@
   text-align: center;
 }
 
-/* The running note under the tabs: every point is bold, not only the first. */
-.svc-note--ticker .svc-tick__item {
-  font-weight: 800;
-}
-
 /* Field labels (PICKUP LOCATION, DROP LOCATION, STOP n, PICKUP DATE, PICKUP TIME): small, extra-bold, slightly spaced,
    in a deep navy, so they read clearly without competing with the values under them. The same colour whether
    the field is empty or filled. The selectors are long on purpose: they must outrank phone-fit.css and the

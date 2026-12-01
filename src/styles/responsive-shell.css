@@ -171,9 +171,6 @@ html body .topbar .ride-chip .ride-chip__text small.ride-chip__route {
   html body .bf .bf-services--five .bf-service__off { font-size: 10px; line-height: 1.2; }
 }
 
-/* ─── Ride notes: the one-line running strip (serviceNote.css) stays inside its box at every width. ─── */
-html body .bf .svc-note.svc-note--ticker { min-width: 0; max-width: 100%; overflow: hidden; }
-
 /* ─── Home hero tagline (narrow laptops, 900–1180px): the logo panel sits beside the booking form with less room, so
    the two-line tagline wraps (balanced) inside its panel instead of running on under the form. ─── */
 @media (min-width: 900px) {
