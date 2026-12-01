@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { TripRecord, UserProfile } from '@core/types';
 import { rateTrip } from '@core/services/rideService';
 import { describeError } from '@core/utils/retry';
@@ -16,7 +16,9 @@ export function RatingCard({ trip, profile }: { trip: TripRecord; profile: UserP
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
   const t = useT();
-  const set = (patch: Partial<RatingForm>) => {
+  // The popup can open over the ride page's own card, so the ids must differ between the two.
+  const id = useId();
+  const set =(patch: Partial<RatingForm>) => {
     setForm((f) => ({ ...f, ...patch }));
     setError('');
   };
@@ -55,8 +57,8 @@ export function RatingCard({ trip, profile }: { trip: TripRecord; profile: UserP
 
   const tagSet = stars <= 3 ? RATING_TAGS.mid : RATING_TAGS.high;
   return (
-    <section className="card rating" aria-labelledby="rate-title">
-      <h2 id="rate-title">{trip.driver ? t('How was your ride with {name}?', { name: trip.driver.name }) : t('How was your ride?')}</h2>
+    <section className="card rating" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>{trip.driver ? t('How was your ride with {name}?', { name: trip.driver.name }) : t('How was your ride?')}</h2>
       <div className="rating__row" role="radiogroup" aria-label={t('Rating')}>
         {[1, 2, 3, 4, 5].map((s) => (
           <button
@@ -79,26 +81,26 @@ export function RatingCard({ trip, profile }: { trip: TripRecord; profile: UserP
       {low ? (
         <>
           <p className="rating__lead">{t('We’re sorry your ride wasn’t good. Please tell us what went wrong so we can put it right.')}</p>
-          <p className="rating__q" id="rating-reason-label">{t('What went wrong?')} <span aria-hidden="true">*</span></p>
-          <div className="rating__tags" role="radiogroup" aria-labelledby="rating-reason-label">
+          <p className="rating__q" id={`${id}-reason`}>{t('What went wrong?')} <span aria-hidden="true">*</span></p>
+          <div className="rating__tags" role="radiogroup" aria-labelledby={`${id}-reason`}>
             {RATING_REASONS.map((r) => (
               <button key={r} type="button" role="radio" aria-checked={form.reason === r} className="chip" aria-pressed={form.reason === r} onClick={() => set({ reason: r })}>
                 {t(r)}
               </button>
             ))}
           </div>
-          <label className="rating__q" htmlFor="rating-feedback">{t('Tell us what happened')} <span aria-hidden="true">*</span></label>
+          <label className="rating__q" htmlFor={`${id}-feedback`}>{t('Tell us what happened')} <span aria-hidden="true">*</span></label>
           <textarea
-            id="rating-feedback"
+            id={`${id}-feedback`}
             className="textarea"
             required
             value={form.feedback}
             onChange={(e) => set({ feedback: e.target.value.slice(0, 600) })}
             placeholder={t('What happened on this trip?')}
           />
-          <label className="rating__q" htmlFor="rating-improve">{t('What should we improve?')} <span className="muted">{t('(optional)')}</span></label>
+          <label className="rating__q" htmlFor={`${id}-improve`}>{t('What should we improve?')} <span className="muted">{t('(optional)')}</span></label>
           <textarea
-            id="rating-improve"
+            id={`${id}-improve`}
             className="textarea"
             value={form.improvements}
             onChange={(e) => set({ improvements: e.target.value.slice(0, 600) })}
@@ -114,10 +116,10 @@ export function RatingCard({ trip, profile }: { trip: TripRecord; profile: UserP
               </button>
             ))}
           </div>
-          <label className="sr-only" htmlFor="rating-comment">
+          <label className="sr-only" htmlFor={`${id}-comment`}>
             {t('Anything else? (optional)')}
           </label>
-          <textarea id="rating-comment" className="textarea" value={form.comment} onChange={(e) => set({ comment: e.target.value.slice(0, 400) })} placeholder={t('Anything else? (optional)')} />
+          <textarea id={`${id}-comment`} className="textarea" value={form.comment} onChange={(e) => set({ comment: e.target.value.slice(0, 400) })} placeholder={t('Anything else? (optional)')} />
         </>
       ) : null}
       {error ? <Notice tone="error">{t(error)}</Notice> : null}

@@ -212,12 +212,11 @@ export function PlaceSearchPage({ config, saved, recent, value, notice, onSelect
         data-mode={config.pinMode ?? 'any'}
       >
         <header className="ps-bar">
-          <div className="ps-bar__top">
-            <button type="button" className="ps-back" aria-label={t('Back to booking')} onClick={onClose}>
-              <PlaceIcon kind="back" size={20} />
-            </button>
-            <h2 id={titleId} className="ps-bar__title">{config.title}</h2>
-          </div>
+          {/* Not shown on screen; it still names the page for screen readers. */}
+          <h2 id={titleId} className="sr-only">{config.title}</h2>
+          <button type="button" className="ps-back" aria-label={t('Back to booking')} onClick={onClose}>
+            <PlaceIcon kind="back" size={20} />
+          </button>
           <div className="ps-search" data-no-reveal>
             <span className="ps-search__mark" aria-hidden="true">
               <span className="ps-search__dot" />

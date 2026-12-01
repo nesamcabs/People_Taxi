@@ -223,9 +223,11 @@ html body .rvp .rvp__ruletext strong { font-size: .76rem; }
 html body .rvp .rvp__ruletext > span { padding-left: 0; }
 html body .rvp .rvp__ruletext > span::before { content: none; }
 html body .rvp .pkgs__fine { justify-items: center; gap: 8px; margin: 0; padding: 0 6px; border: 0; background: none; text-align: center; }
-html body .rvp .pkgs__fine ul { gap: 2px; justify-items: center; }
-html body .rvp .pkgs__fine li { display: block; font-size: .7rem; line-height: 1.5; }
-html body .rvp .pkgs__fine li svg, html body .rvp .pkgs__fine li > .icon { display: none !important; }
+html body .rvp .pkgs__fine ul { justify-self: stretch; gap: 0; padding: 0 12px; border: 1px solid #dde7fb; border-radius: 14px; background: #fff; text-align: left; }
+html body .rvp .pkgs__fine li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 0; color: #42506b; font-size: .72rem; line-height: 1.45; }
+html body .rvp .pkgs__fine li + li { border-top: 1px dashed #cfdefc; }
+html body .rvp .pkgs__fine li > .icon { flex: none; box-sizing: border-box; width: 26px !important; height: 26px !important; margin: 0; padding: 6px; border-radius: 50%; background: #eef4ff; color: var(--brand, #1665e8); }
+html body .rvp .pkgs__fine li > span { min-width: 0; text-wrap: pretty; }
 html body .rvp .rvp__details { justify-self: center; min-height: 36px; padding: 0 16px; border: 1.5px solid var(--brand-line, #a9c8fb); background: #fff; box-shadow: none; color: var(--brand, #1665e8); font-size: .76rem; }
 html body .rvp .rvp__details:hover { border-color: var(--brand, #1665e8); box-shadow: none; }
 

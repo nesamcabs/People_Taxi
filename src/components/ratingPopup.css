@@ -1,0 +1,9 @@
+/* The rating popup: the ride page's rating card, set flat inside the sheet. */
+html body .rate-pop .rating { justify-items: center; gap: 10px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: center; }
+html body .rate-pop .rating h2 { margin: 0; font-size: 1rem; line-height: 1.35; }
+html body .rate-pop .rating__row,
+html body .rate-pop .rating__tags { justify-content: center; }
+html body .rate-pop .rating__label { margin: -6px 0 0; min-height: 1.2em; }
+html body .rate-pop .rating textarea,
+html body .rate-pop .rating > .btn { justify-self: stretch; width: 100%; }
+html body .rate-pop .dialog__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 62vw; }

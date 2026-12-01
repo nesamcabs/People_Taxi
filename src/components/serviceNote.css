@@ -13,83 +13,86 @@
 .svc-note__more:focus-visible { outline: 2px solid var(--brand, #1665e8); outline-offset: 2px; }
 @media (max-width: 359.98px) { .svc-note { gap: 8px; padding-inline: 8px; } .svc-note__icon { display: none; } }
 
-/* Ticker look: a deep-blue strip, like a station departure board. A white info badge sits still on the left while the points
-   run right to left behind a soft fade, each after a glowing dot. Tap anywhere on it for the full details; it pauses while
-   touched or hovered, and stands still (wrapping instead) for people who prefer less motion. */
-.svc-note.svc-note--ticker {
+/* Taxi lamp look: a white box with a blue frame and the service name on a yellow roof lamp. The points show one at a time,
+   each flipping up, with small bars showing which one is on. Tap anywhere on it for the full details. People who prefer
+   less motion see every point at once. The doubled .svc-note outranks the older sizes in phone-fit.css. */
+html body .bf .svc-note.svc-note.svc-note--lamp {
   width: 100%;
-  min-height: 38px;
-  gap: 0;
-  padding: 4px 0;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 8px 9px 6px 11px;
+  overflow: visible;
   border: 1.5px solid var(--brand, #1665e8);
-  border-radius: 999px;
+  border-radius: 14px;
   background: #fff;
-  box-shadow: 0 6px 14px -10px rgb(22 101 232 / 0.6);
-  color: var(--brand, #1665e8);
+  box-shadow: 0 6px 14px -10px rgb(22 101 232 / 0.7);
+  color: #0f1f3d;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.svc-note.svc-note--ticker::before { display: none; }
-.svc-note.svc-note--ticker:focus-visible { outline: 2px solid var(--brand, #1665e8); outline-offset: 2px; }
-.svc-tick__badge {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #fff;
-  color: #1451d6;
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.18), 0 3px 8px -2px rgb(0 0 0 / 0.3);
-}
-.svc-tick__view {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  -webkit-mask: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
-  mask: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
-}
-.svc-tick__track {
-  display: flex;
+html body .bf .svc-note.svc-note--lamp::before { display: none; }
+html body .bf .svc-note.svc-note--lamp:focus-visible { outline: 2px solid var(--brand, #1665e8); outline-offset: 2px; }
+.svc-lamp__tag {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
   width: max-content;
-  animation: svc-tick-run 16s linear infinite;
-}
-.svc-note--ticker:hover .svc-tick__track,
-.svc-note--ticker:active .svc-tick__track,
-.svc-note--ticker:focus-visible .svc-tick__track { animation-play-state: paused; }
-.svc-tick__run { display: flex; flex: none; }
-.svc-tick__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 18px 0 10px;
-  color: #111111;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1;
+  max-width: calc(100% - 30px);
+  overflow: hidden;
+  padding: 1px 10px;
+  border: 1.5px solid var(--sun-hover, #f5b514);
+  border-radius: 7px 7px 3px 3px;
+  background: var(--sun, #ffc53d);
+  color: #3d2a00;
+  font-size: 0.5625rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
   white-space: nowrap;
+  /* The lamp drives along the top edge when the trip changes: it pulls away gently and slows before it stops. */
+  transition: left 1.4s cubic-bezier(0.45, 0, 0.25, 1), transform 1.4s cubic-bezier(0.45, 0, 0.25, 1);
 }
-.svc-tick__item.is-lead { font-weight: 800; letter-spacing: 0.01em; }
-.svc-tick__dot {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--brand, #1665e8);
-  box-shadow: 0 0 0 3px rgb(22 101 232 / 0.15);
+/* One Way parks it on the left, Round Trip on the right; the other services keep it in the centre. */
+.svc-note--oneway .svc-lamp__tag { left: 15px; transform: translateX(0); }
+.svc-note--roundtrip .svc-lamp__tag { left: calc(100% - 15px); transform: translateX(-100%); }
+.svc-lamp__view { flex: 1; min-width: 0; display: grid; overflow: hidden; }
+.svc-lamp__point {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: #0f1f3d;
+  font-size: 0.875rem;
+  font-weight: 900;
+  line-height: 1.25;
+  visibility: hidden;
 }
-@keyframes svc-tick-run {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+.svc-lamp__point.is-on { visibility: visible; animation: svc-lamp-up 0.45s ease; }
+.svc-lamp__mark { flex: none; width: 21px; height: 21px; }
+.svc-lamp__mark circle { fill: #e3edff; }
+.svc-lamp__mark path { stroke: var(--brand, #1665e8); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.svc-lamp__steps { flex: none; display: flex; flex-direction: column; gap: 3px; }
+.svc-lamp__steps i { width: 5px; height: 5px; border-radius: 3px; background: #c7d8fb; transition: height 0.25s ease, background 0.25s ease; }
+.svc-lamp__steps i.is-on { height: 12px; background: var(--brand, #1665e8); }
+.svc-lamp__info { flex: none; display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border: 1.5px solid var(--brand, #1665e8); border-radius: 50%; color: var(--brand, #1665e8); font-size: 0.8125rem; font-weight: 900; line-height: 1; }
+@keyframes svc-lamp-up {
+  from { transform: translateY(110%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .svc-tick__track { width: auto; animation: none; }
-  .svc-tick__run { flex-wrap: wrap; row-gap: 6px; padding-block: 4px; }
-  .svc-tick__run + .svc-tick__run { display: none; }
-  .svc-note.svc-note--ticker { border-radius: 18px; }
+  .svc-lamp__view { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .svc-lamp__point { visibility: visible; }
+  .svc-lamp__point.is-on { animation: none; }
+  .svc-lamp__steps { display: none; }
+  .svc-lamp__tag { transition: none; }
 }
 
 .svc-dialog { max-width: 440px; }

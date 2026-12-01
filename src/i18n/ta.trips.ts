@@ -341,6 +341,7 @@ export const TA_TRIPS: Record<string, string> = {
   'How could the driver or NESAM do better?': 'ஓட்டுநர் அல்லது NESAM எப்படி இன்னும் சிறப்பாகச் செய்யலாம்?',
   'Anything else? (optional)': 'வேறு ஏதாவது? (விருப்பம்)',
   'Submit rating': 'மதிப்பீட்டைச் சமர்ப்பி',
+  Later: 'பிறகு',
   'Tap a star to rate your driver.': 'ஓட்டுநரை மதிப்பிட ஒரு நட்சத்திரத்தைத் தொடுங்கள்.',
   'Please choose what went wrong.': 'என்ன தவறு நடந்தது என்று தேர்ந்தெடுக்கவும்.',
   'Please tell us what happened so we can put it right.': 'சரிசெய்ய, என்ன நடந்தது என்று சொல்லுங்கள்.',

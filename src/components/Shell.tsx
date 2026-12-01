@@ -13,6 +13,7 @@ import { Icon } from './Icon';
 import { BrandIcon } from './BrandIcon';
 import { SERVICE_BAR, isBarActive, useActiveService, type BarId } from './serviceBar';
 import { RideBanner } from './RideBanner';
+import { RatingPopup } from './RatingPopup';
 import { BellRingIcon, BookingIcon, MenuIcon, SupportChatIcon } from './HeaderIcons';
 import { RouteErrorBoundary } from '@/shared/components/RouteErrorBoundary';
 import { SideDrawer } from './SideDrawer';
@@ -685,6 +686,8 @@ export function Shell() {
       </Suspense>
 
       {!isFlow ? <BottomNav /> : null}
+      {/* Asks for a rating after a completed trip; stays away from the choose-a-cab and review steps. */}
+      <RatingPopup blocked={hideHeader} />
       <SideDrawer open={menuOpen} onClose={() => setMenuOpen(false)} brand={<Brand />} />
       {/* Support lives in the header (Ask AI / Call us): no floating buttons to cover fares or actions. */}
       <AiChatbot
