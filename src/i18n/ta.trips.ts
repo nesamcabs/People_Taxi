@@ -333,6 +333,7 @@ export const TA_TRIPS: Record<string, string> = {
   Okay: 'பரவாயில்லை',
   Good: 'நன்று',
   Excellent: 'மிகச் சிறப்பு',
+  'Tap a star': 'நட்சத்திரத்தைத் தொடுங்கள்',
   'We’re sorry your ride wasn’t good. Please tell us what went wrong so we can put it right.': 'உங்கள் பயணம் நன்றாக இல்லாததற்கு வருந்துகிறோம். என்ன தவறு நடந்தது என்று சொன்னால் சரிசெய்வோம்.',
   'What went wrong?': 'என்ன தவறு நடந்தது?',
   'Tell us what happened': 'என்ன நடந்தது என்று சொல்லுங்கள்',

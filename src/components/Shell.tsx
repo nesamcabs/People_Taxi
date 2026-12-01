@@ -334,6 +334,9 @@ function ProfileMenu() {
           <Link role="menuitem" to="/account/places">
             <Icon name="saved-place" /> {t('Saved places')}
           </Link>
+          <Link role="menuitem" to="/account/wallet">
+            <Icon name="wallet" /> {t('My wallet')}
+          </Link>
           <Link role="menuitem" to="/account/payments">
             <BrandIcon name="payments" size={22} /> {t('Payments')}
           </Link>

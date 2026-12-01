@@ -98,7 +98,7 @@ export function RatingPopup({ blocked }: { blocked: boolean }) {
       subtitle={<>{trip.pickup.name} → {trip.drop.name}</>}
       onClose={close}
       footer={
-        <Button block variant={rated ? 'primary' : 'secondary'} onClick={close}>
+        <Button block={rated} variant={rated ? 'primary' : 'secondary'} className={rated ? '' : 'rate-pop__later'} onClick={close}>
           {t(rated ? 'Done' : 'Later')}
         </Button>
       }

@@ -34,6 +34,7 @@ const EditProfilePage = page(() => import('@/pages/EditProfilePage'), 'EditProfi
 const EmergencyContactPage = page(() => import('@/pages/EmergencyContactPage'), 'EmergencyContactPage');
 const SavedPlacesPage = page(() => import('@/pages/SavedPlacesPage'), 'SavedPlacesPage');
 const PaymentsPage = page(() => import('@/pages/PaymentsPage'), 'PaymentsPage');
+const WalletPage = page(() => import('@/pages/WalletPage'), 'WalletPage');
 const OffersPage = page(() => import('@/pages/OffersPage'), 'OffersPage');
 const SupportPage = page(() => import('@/pages/SupportPage'), 'SupportPage');
 const LegalPage = page(() => import('@/pages/LegalPage'), 'LegalPage');
@@ -141,6 +142,7 @@ export function AppRoutes() {
         <Route path="/account/emergency" element={<EmergencyContactPage />} />
         <Route path="/account/places" element={<SavedPlacesPage />} />
         <Route path="/account/payments" element={<PaymentsPage />} />
+        <Route path="/account/wallet" element={<WalletPage />} />
         <Route path="/offers" element={<OffersPage />} />
         <Route path="/support" element={<SupportPage />} />
         <Route path="/legal" element={<LegalPage />} />
