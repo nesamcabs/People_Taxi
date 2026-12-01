@@ -58,11 +58,23 @@ html body .bf .bf-chip.bf-chip--switch {
   font-weight: 800;
   letter-spacing: 0.02em;
   line-height: 1.3;
+  white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.12s ease, background-color 0.12s ease;
+}
+/* The narrowest phones: the pill stays no wider than its date box. */
+@media (max-width: 359.98px) {
+  html body .home .home-hero > .bf .bf-chip.bf-chip--switch,
+  html body .bf .bf-chip.bf-chip--switch {
+    right: 6px;
+    margin-top: -3px;
+    padding-inline: 6px;
+    font-size: 0.5625rem;
+    letter-spacing: 0;
+  }
 }
 html body .bf .bf-chip.bf-chip--switch::before {
   content: '';

@@ -130,6 +130,8 @@ export const TA_BOOKING: Record<string, string> = {
   'Pickup date': 'பிக்அப் தேதி',
   'Pickup time': 'பிக்அப் நேரம்',
   'Change the pickup date to {day}': 'பிக்அப் தேதியை {day} என மாற்று',
+  'Switch to Today': 'இன்றைக்கு மாற்று',
+  'Switch to Tomorrow': 'நாளைக்கு மாற்று',
   'Trip days': 'பயண நாட்கள்',
   Days: 'நாட்கள்',
   Overnight: 'இரவுப் பயணம்',

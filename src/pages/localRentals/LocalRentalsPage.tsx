@@ -948,7 +948,7 @@ function LocalRentalsSheet() {
         <input id="lr-pickup-date" type="date" className="lr-dt__date" value={date} min={today} max={lastDay} {...opensDatePicker(() => setDateOpen(true))} />
         {quickDay ? (
           <button type="button" className="lr-dt__chip" aria-label={t('Change the pickup date to {day}', { day: t(quickDay.label) })} onClick={() => choose(quickDay.to, timeForDay(quickDay.to, time, Date.now(), minLead))}>
-            {t(quickDay.label)}
+            {quickDay.label === 'Today' ? t('Switch to Today') : t('Switch to Tomorrow')}
           </button>
         ) : null}
       </div>
