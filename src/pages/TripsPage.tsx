@@ -52,7 +52,7 @@ function BoardingOtp({ id }: { id: string }) {
 /** Corporate wording for what is still to be paid. */
 const SETTLEMENT: Record<string, string> = { 'Pay at drop': 'Payable at drop', 'Pay by UPI': 'Payable via UPI' };
 
-/** One booking, one pass: date, status and the route on the blue top, then vehicle and fare under the tear line. The
+/** One booking, one ticket: date and time on the top band, the route and status, then vehicle and fare under the tear line. The
  *  card opens the booking; the actions sit on their own line underneath. */
 function TripRow({ trip, onCancel }: { trip: TripRecord; onCancel: (t: TripRecord) => void }) {
   const navigate = useNavigate();
@@ -68,29 +68,32 @@ function TripRow({ trip, onCancel }: { trip: TripRecord; onCancel: (t: TripRecor
   const canRebook = trip.status === 'Completed' && isValidLatLng(trip.pickup) && isValidLatLng(trip.drop);
   const drop = trip.drop.id === 'place-local-disposal' ? t('Within the city') : trip.drop.name;
 
+  const upcoming = tabOfTrip(trip) === 'Upcoming';
+
   return (
     <li className={`bk${tabOfTrip(trip) === 'Cancelled' ? ' bk--bad' : ''}`}>
       <Link className="bk__link" to={`/trips/${trip.id}`} aria-label={t('Booking from {from} to {to}, {status}', { from: trip.pickup.name, to: drop, status: t(tag) })}>
-        <span className="bk__head">
-          <span className="bk__top">
-            <span className="bk__when"><Icon name="calendar" size={13} />{when ? `${formatDate(when)} · ${formatTime(when)}` : trip.date}</span>
-            {/* White pill in the theme blue; its dot takes the status colour. */}
-            <span className="bk__tag" style={{ '--dot': chip.fg } as CSSProperties}>
-              {t(tag)}
-            </span>
-          </span>
-          <span className="bk__route">
-            <span className="bk__from">
-              <small>{t('From')}</small>
+        {/* The same ticket as the trip summary on "Choose your cab": date and time band, then Pickup → Drop. */}
+        <span className="bk__band">
+          <span><Icon name="calendar" size={14} />{when ? formatDate(when) : trip.date}</span>
+          {when ? <span className="bk__time"><Icon name="clock" size={14} />{formatTime(when)}</span> : null}
+        </span>
+        <span className="bk__mid">
+          <span className="bk__stops">
+            <span className="bk__stop bk__stop--from">
+              <span className="bk__dot" aria-hidden="true" />
+              <small>{t('Pickup')}</small>
               <b>{trip.pickup.name}</b>
             </span>
-            <span className="bk__road" aria-hidden="true">
-              <span><Icon name="car" size={13} /></span>
-            </span>
-            <span className="bk__to">
-              <small>{t('To')}</small>
+            <span className="bk__stop">
+              <span className="bk__pin" aria-hidden="true"><Icon name="map-pin" size={15} /></span>
+              <small>{t('Drop')}</small>
               <b>{drop}</b>
             </span>
+          </span>
+          {/* White pill in the theme blue, its dot in the status colour. On a cancelled ticket it is the rubber stamp. */}
+          <span className="bk__tag" style={{ '--dot': chip.fg } as CSSProperties}>
+            {t(tag)}
           </span>
         </span>
         <span className="bk__foot">
@@ -105,7 +108,7 @@ function TripRow({ trip, onCancel }: { trip: TripRecord; onCancel: (t: TripRecor
           </span>
         </span>
       </Link>
-      {tabOfTrip(trip) === 'Upcoming' ? <BoardingOtp id={trip.id} /> : null}
+      {upcoming ? <BoardingOtp id={trip.id} /> : null}
       <div className="bk__actions">
         {canCancel ? (
           <button type="button" className="bk__act bk__act--danger" onClick={() => onCancel(trip)}>

@@ -26,6 +26,9 @@ import { DIAL_CODES, splitPhone } from '@/lib/countryCodes';
 import { msg, richText, useT } from '@/i18n';
 import './review.css';
 import './reviewPass.css';
+import '../ride/rideTicket.css';
+import CabStage from './CabStage';
+import { tripTypeLabel } from '@/lib/services';
 
 const UNIQUE_DIAL_CODES = [...new Set(DIAL_CODES.map((item) => item.code))].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
 
@@ -153,6 +156,8 @@ export function ReviewStep() {
   // Display only: a higher struck-out price above the fare (set in admin → Pricing → Base rates).
   const strikeOf = (draft.fuelType === 'cng' ? q.entries.get(category.id)?.cng?.strikeTotal : q.entries.get(category.id)?.strikeTotal) ?? 0;
   const quote = q.quote;
+  const offer = strikeOf > quote.total ? strikeOf - quote.total : 0;
+  const offerPercent = offer > 0 ? Math.round((offer / strikeOf) * 100) : 0;
   const gst = gstViewOfFare(quote);
   const breakup = q.breakup ?? breakupFromFare(quote);
   const airport = tripType === 'Airport Taxi';
@@ -298,43 +303,40 @@ export function ReviewStep() {
           </p>
         ) : null}
 
-        {/* What is being booked, as a boarding pass: from → to on top, date, time and cab on the stub */}
-        <section className="cb-pass" aria-label={t('Booking summary')}>
-          <div className="cb-pass__top">
-            <div className="cb-pass__head">
-              <img src="/brand/peopletaxi-transparent.webp" alt="People Taxi" width={76} height={25} />
-              <span>{t('Booking summary')}</span>
-            </div>
-            <div className="cb-pass__route">
-              <p>
-                <small>{t('From')}</small>
+        {/* What is being booked, as the same ride ticket as Booking details (pages/ride/rideTicket.css). */}
+        <section className="rtk" aria-label={t('Booking summary')}>
+          <p className="rtk__when num">
+            <span><Icon name="calendar" size={15} /> {scheduledAt ? formatDate(scheduledAt) : '—'}</span>
+            {scheduledAt ? <span><Icon name="clock" size={14} /> {formatTime(scheduledAt)}</span> : null}
+          </p>
+          <div className="rtk__mid">
+            <div className="rtk__route">
+              <p className="rtk__stop rtk__stop--from">
+                <span className="rtk__dot" aria-hidden="true" />
+                <small>{t('Pickup')}</small>
                 <strong>{pickup.name}</strong>
               </p>
-              <span className="cb-pass__line" aria-hidden="true">
-                <span>
-                  <Icon name="car" size={16} />
-                </span>
-              </span>
-              <p>
-                <small>{t('To')}</small>
+              <p className="rtk__stop">
+                <span className="rtk__pin" aria-hidden="true"><Icon name="map-pin" size={15} /></span>
+                <small>{t('Drop')}</small>
                 <strong>{drop.id === 'place-local-disposal' ? t('Within the city') : drop.name}</strong>
               </p>
             </div>
+            <p className="rtk__cab rtk__cab--live">
+              <CabStage />
+              <small>{t('Cab')}</small>
+              <strong>{categoryName(category)}</strong>
+            </p>
           </div>
-          <dl className="cb-pass__stub">
-            <div>
-              <dt><Icon name="calendar" size={11} />{t('Date')}</dt>
-              <dd>{scheduledAt ? formatDate(scheduledAt) : '—'}</dd>
-            </div>
-            <div>
-              <dt><Icon name="clock" size={11} />{t('Time')}</dt>
-              <dd>{scheduledAt ? formatTime(scheduledAt) : '—'}</dd>
-            </div>
-            <div>
-              <dt><Icon name="car" size={11} />{t('Cab')}</dt>
-              <dd>{categoryName(category)}</dd>
-            </div>
-          </dl>
+          <p className="rtk__strip num">
+            <span className="rtk__type">{t(tripTypeLabel(draft.multicity ? 'Multicity' : tripType))}</span>
+            {route && tripType !== 'Local Rental' ? (
+              <>
+                <span><Icon name="route" size={13} /> <b>{formatDistance(q.trip?.distanceKm ?? route.totalDistanceKm ?? route.distanceKm)}</b></span>
+                <span><Icon name="clock" size={13} /> {t('about {time}', { time: formatDuration(q.trip?.durationMin ?? route.totalDurationMin ?? route.durationMin) })}</span>
+              </>
+            ) : null}
+          </p>
         </section>
 
         <section className="cb__section rx" aria-label={t('Passenger & Contact Details')}>
@@ -568,10 +570,23 @@ export function ReviewStep() {
             <button type="button" className="cb-iconbtn" aria-label={t('Back to vehicles')} title={t('Back to vehicles')} onClick={() => navigate('/book/ride')}>
               <Icon name="arrow-left" size={22} />
             </button>
-            <button type="button" className={`cb-total${q.quoteLoading ? ' is-loading' : ''}`} aria-busy={q.quoteLoading} onClick={() => setShowFare(true)} aria-label={t('Total {amount}. View fare details', { amount: formatINR(quote.total) })}>
-              <small>{t('Total payable')} <Icon name="info" size={13} /></small>
-              <strong key={quote.total} className="num">{formatINR(quote.total)}</strong>
-              {strikeOf > 0 ? <s>{formatINR(strikeOf)}</s> : null}
+            <button type="button" className={`cb-total${offer > 0 ? ' has-offer' : ''}${q.quoteLoading ? ' is-loading' : ''}`} aria-busy={q.quoteLoading} onClick={() => setShowFare(true)} aria-label={`${t('Total {amount}. View fare details', { amount: formatINR(quote.total) })}${offer > 0 ? `. ${t('Save {amount}', { amount: formatINR(offer) })}` : ''}`}>
+              {/* One line: the old fare, the offer, what is paid. The keys replay the offer animation when the fare changes. */}
+              {offer > 0 ? (
+                <>
+                  <s key={`was-${strikeOf}`} className="cb-total__was num">{formatINR(strikeOf)}</s>
+                  <span key={`offer-${offer}`} className={`cb-offer${offerPercent > 0 ? ' has-two' : ''}`}>
+                    <span className="cb-offer__flap">
+                      <b>{t('Save {amount}', { amount: formatINR(offer) })}</b>
+                      {offerPercent > 0 ? <b>{t('{percent}% off', { percent: offerPercent })}</b> : null}
+                    </span>
+                  </span>
+                </>
+              ) : null}
+              <span className="cb-total__pay">
+                <small>{offer > 0 ? t('You pay') : t('Total payable')} <Icon name="info" size={12} /></small>
+                <strong key={quote.total} className="num">{formatINR(quote.total)}</strong>
+              </span>
             </button>
             <button type="button" className="cb-confirm" disabled={submitting} onClick={submit}>
               {submitting ? <span className="cb-confirm__spin" aria-hidden="true" /> : null}

@@ -11,6 +11,8 @@ export const TA_BOOKING: Record<string, string> = {
   Cabs: 'கேப்கள்',
   Vehicle: 'வாகனம்',
   Fare: 'கட்டணம்',
+  'You pay': 'செலுத்த',
+  '{percent}% off': '{percent}% தள்ளுபடி',
   Payment: 'கட்டணம் செலுத்துதல்',
   Service: 'சேவை',
   Date: 'தேதி',
