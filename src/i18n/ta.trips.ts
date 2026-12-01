@@ -283,6 +283,7 @@ export const TA_TRIPS: Record<string, string> = {
   '₹{fee} cancellation fee': '₹{fee} ரத்துக் கட்டணம்',
   'Why are you cancelling?': 'ஏன் ரத்துசெய்கிறீர்கள்?',
   'Tell us more': 'மேலும் சொல்லுங்கள்',
+  'Taking too long to find a driver': 'ஓட்டுநர் கிடைக்க அதிக நேரம் ஆகிறது',
   'Driver is taking too long': 'ஓட்டுநர் வர அதிக நேரம் ஆகிறது',
   'Driver asked me to cancel': 'ஓட்டுநர் ரத்துசெய்யச் சொன்னார்',
   'Driver asked for extra money': 'ஓட்டுநர் கூடுதல் பணம் கேட்டார்',

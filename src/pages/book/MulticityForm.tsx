@@ -355,7 +355,7 @@ export function MulticityForm() {
                   calendar opens only from the date box itself. */}
               {quickDay ? (
                 <button type="button" className="bf-chip bf-chip--switch" aria-label={t('Change the pickup date to {day}', { day: t(quickDay.label) })} onClick={() => switchDay(quickDay.to)}>
-                  {quickDay.label === 'Today' ? t('Switch to Today') : t('Switch to Tomorrow')}
+                  {t(quickDay.label)}
                 </button>
               ) : null}
             </div>

@@ -15,8 +15,10 @@ html body .topbar .menu-btn[aria-expanded='true'] .menu-icon__mid { transform: s
 
 /* Panel, header and close button. */
 html body .drawer--profile .drawer__panel { background: #f4f6fb; }
-html body .drawer--profile .drawer__head { padding: 12px 12px 12px 18px; border-bottom: 1px solid #e3e8f1; background: #fff; }
+/* The logo sits in the true centre: equal side padding, and the close button is taken out of the row. */
+html body .drawer--profile .drawer__head { position: relative; justify-content: center; padding: 12px 56px; border-bottom: 1px solid #e3e8f1; background: #fff; }
 html body .drawer--profile .drawer__close {
+  position: absolute; top: 50%; right: 12px; translate: 0 -50%;
   width: 36px; height: 36px; border: 1px solid #e3e8f1; border-radius: 10px; background: #fff; color: #0f1f3d;
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
@@ -51,23 +53,28 @@ html body .drawer--profile .profile-card--combined .profile-card__extra { border
 html body .drawer--profile .profile-card--combined .profile-card__extra .setting { min-height: 56px; padding: 8px 14px; }
 html body .drawer--profile .profile-card--combined .profile-card__extra .setting:hover { background: #f7f9fd; }
 
-/* Signed out: a compact welcome card in the same navy, with a white Sign in button. */
+/* Signed out: the same light ticket, with the Sign in button below the torn line. The section keeps its height in the
+   drawer's column because it is not allowed to shrink (it clips the bites). */
 html body .drawer--profile .drawer-welcome {
-  display: grid; justify-items: start; gap: 4px; padding: 20px 18px 18px; border-radius: 18px; color: #fff;
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgb(42 123 255 / 0.42) 0%, rgb(42 123 255 / 0) 58%),
-    linear-gradient(135deg, #0c1b3d 0%, #13265a 60%, #1d3475 100%);
-  box-shadow: 0 16px 30px -20px rgb(12 27 61 / 0.75);
+  display: grid; flex: none; gap: 4px; overflow: hidden; padding: 16px 16px 0; border: 1.5px solid #cfdefc; border-radius: 18px;
+  background: #fff; text-align: center; box-shadow: 0 14px 24px -22px rgb(13 45 110 / 0.7);
 }
-html body .drawer--profile .drawer-welcome__eyebrow { color: rgb(255 255 255 / 0.62); font-size: 0.625rem; font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase; }
-html body .drawer--profile .drawer-welcome__title { color: #fff; font-size: 1.125rem; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; }
-html body .drawer--profile .drawer-welcome__text { margin: 0 0 10px; color: rgb(255 255 255 / 0.74); font-size: 0.8125rem; font-weight: 600; line-height: 1.45; }
+html body .drawer--profile .drawer-welcome__eyebrow { color: var(--brand, #1665e8); font-size: 0.625rem; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; }
+html body .drawer--profile .drawer-welcome__title { color: #0f1f3d; font-size: 1.0625rem; font-weight: 900; line-height: 1.3; letter-spacing: -0.01em; }
+html body .drawer--profile .drawer-welcome__text { margin: 0; color: #55627f; font-size: 0.8rem; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+/* The torn line, with a half-round bite out of each side. */
+html body .drawer--profile .drawer-welcome__foot { position: relative; margin: 10px -16px 0; padding: 12px 16px 14px; border-top: 2px dashed #cfdefc; background: #f2f6ff; }
+html body .drawer--profile .drawer-welcome__foot::before,
+html body .drawer--profile .drawer-welcome__foot::after { content: ''; position: absolute; top: -9px; width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid #cfdefc; border-radius: 50%; background: #f4f6fb; pointer-events: none; }
+html body .drawer--profile .drawer-welcome__foot::before { left: -9px; }
+html body .drawer--profile .drawer-welcome__foot::after { right: -9px; }
 html body .drawer--profile .drawer-welcome__btn {
-  min-height: 42px; padding: 0 22px; border: 0; border-radius: 12px; background: #fff; color: #0c1b3d;
-  font: inherit; font-size: 0.875rem; font-weight: 800; cursor: pointer; transition: background 0.18s ease, transform 0.18s ease;
+  width: 100%; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--brand, #1665e8); color: #fff;
+  font: inherit; font-size: 0.875rem; font-weight: 800; cursor: pointer; box-shadow: 0 10px 18px -12px rgb(22 101 232 / 0.9);
+  transition: background 0.18s ease;
 }
-html body .drawer--profile .drawer-welcome__btn:hover { background: #edf4ff; transform: translateY(-1px); }
-html body .drawer--profile .drawer-welcome__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+html body .drawer--profile .drawer-welcome__btn:hover { background: var(--brand-hover, #0f52c4); }
+html body .drawer--profile .drawer-welcome__btn:focus-visible { outline: 2px solid var(--brand, #1665e8); outline-offset: 3px; }
 
 /* Section headings: small caps with a short brand-blue bar. */
 html body .drawer--profile .account .group { gap: 8px; }

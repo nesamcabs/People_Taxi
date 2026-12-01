@@ -544,8 +544,7 @@ export function BookingForm({
                     calendar opens only from the date box itself. */}
                 {quickDay ? (
                   <button type="button" className="bf-chip bf-chip--switch" aria-label={t('Change the pickup date to {day}', { day: t(quickDay.label) })} onClick={() => switchDay(quickDay.to)}>
-                    {/* Worded as an action, so it is not read as the day of the date shown in the box. */}
-                    {quickDay.label === 'Today' ? t('Switch to Today') : t('Switch to Tomorrow')}
+                    {t(quickDay.label)}
                   </button>
                 ) : null}
               </div>

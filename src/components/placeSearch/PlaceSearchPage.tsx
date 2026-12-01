@@ -212,56 +212,55 @@ export function PlaceSearchPage({ config, saved, recent, value, notice, onSelect
         data-mode={config.pinMode ?? 'any'}
       >
         <header className="ps-bar">
-          <div className="ps-bar__title">
-            <h2 id={titleId}>{config.title}</h2>
-            <p>{config.subtitle ?? t('Search a city, area or landmark')}</p>
-          </div>
-          <div className="ps-bar__row">
+          <div className="ps-bar__top">
             <button type="button" className="ps-back" aria-label={t('Back to booking')} onClick={onClose}>
-              <PlaceIcon kind="back" size={22} />
+              <PlaceIcon kind="back" size={20} />
             </button>
-            <div className="ps-search" data-no-reveal>
-              <span className="ps-search__dot" aria-hidden="true" />
-              <input
-                ref={inputRef}
-                className="ps-search__input"
-                type="text"
-                inputMode="search"
-                role="combobox"
-                aria-expanded="true"
-                aria-controls={listId}
-                aria-autocomplete="list"
-                aria-activedescendant={active >= 0 ? `${uid}-opt-${active}` : undefined}
-                aria-label={config.title}
-                value={query}
-                placeholder={config.placeholder ?? t('City, area or landmark')}
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                enterKeyHint="search"
-                onChange={(e) => {
-                  intent.current += 1;
-                  setQuery(e.target.value);
-                  setReject('');
-                  setMessage('');
+            <h2 id={titleId} className="ps-bar__title">{config.title}</h2>
+          </div>
+          <div className="ps-search" data-no-reveal>
+            <span className="ps-search__mark" aria-hidden="true">
+              <span className="ps-search__dot" />
+            </span>
+            <input
+              ref={inputRef}
+              className="ps-search__input"
+              type="text"
+              inputMode="search"
+              role="combobox"
+              aria-expanded="true"
+              aria-controls={listId}
+              aria-autocomplete="list"
+              aria-activedescendant={active >= 0 ? `${uid}-opt-${active}` : undefined}
+              aria-label={config.title}
+              value={query}
+              placeholder={config.placeholder ?? t('City, area or landmark')}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="search"
+              onChange={(e) => {
+                intent.current += 1;
+                setQuery(e.target.value);
+                setReject('');
+                setMessage('');
+              }}
+            />
+            {query ? (
+              <button
+                type="button"
+                className="ps-search__clear"
+                aria-label={t('Clear')}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setQuery('');
+                  inputRef.current?.focus();
                 }}
-              />
-              {query ? (
-                <button
-                  type="button"
-                  className="ps-search__clear"
-                  aria-label={t('Clear')}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => {
-                    setQuery('');
-                    inputRef.current?.focus();
-                  }}
-                >
-                  <PlaceIcon kind="close" size={16} />
-                </button>
-              ) : null}
-            </div>
+              >
+                <PlaceIcon kind="close" size={16} />
+              </button>
+            ) : null}
           </div>
         </header>
         <div

@@ -41,6 +41,7 @@ import { forKind, rideKind } from '@/lib/rideKind';
 import { msg, useT } from '@/i18n';
 import './findCab.css';
 import './localDone.css';
+import './rideTicket.css';
 import { isRideNow } from '@/lib/findingRide';
 
 const PHASE_TITLE: Record<TripRecord['phase'], string> = {
@@ -633,58 +634,56 @@ export function RidePage() {
         <div className="ride__main">
           {/* The booking at a glance: status, reference, route, and the trip facts on the stub */}
           <div className="dn">
-            <section className={`dn-card dn-card--pass${closed ? ' dn-card--bad' : ''}`} data-tone={closed ? 'bad' : phase === 'awaiting_review' ? 'wait' : 'ok'} aria-label={t('Booking summary')}>
-              <div className="dn-card__top">
-                <div className="dn-card__head">
-                  <img src="/brand/peopletaxi-transparent.webp" alt="People Taxi" width={92} height={30} />
-                  <span className="dn-card__tag">{t(chipLabel)}</span>
-                </div>
-                <p className="dn-card__ref">
+            <section className="rtk" data-tone={closed ? 'bad' : phase === 'awaiting_review' ? 'wait' : 'ok'} aria-label={t('Booking summary')}>
+              <p className="rtk__when num">
+                <span><Icon name="calendar" size={15} /> {trip.scheduledAt ? formatDate(trip.scheduledAt) : '—'}</span>
+                {trip.scheduledAt ? <span><Icon name="clock" size={14} /> {formatTime(trip.scheduledAt)}</span> : null}
+              </p>
+              <p className="rtk__ref">
+                <span>
                   <small>{t('Booking reference')}</small>
                   <strong className="num">{trip.bookingId}</strong>
                   {pending ? <small>{t('Sending…')}</small> : fromCache && !online ? <small>{t('Offline')}</small> : null}
-                </p>
-                <div className="dn-card__route">
-                  <p>
-                    <small>{t('From')}</small>
+                </span>
+                <span className="rtk__status">{t(chipLabel)}</span>
+              </p>
+              <div className="rtk__mid">
+                <div className="rtk__route">
+                  <p className="rtk__stop rtk__stop--from">
+                    <span className="rtk__dot" aria-hidden="true" />
+                    <small>{t('Pickup')}</small>
                     <strong>{trip.pickup.name}</strong>
                   </p>
-                  <span className="dn-card__line" aria-hidden="true">
-                    <span>
-                      <Icon name="car" size={15} />
-                    </span>
-                  </span>
-                  <p>
-                    <small>{t('To')}</small>
+                  <p className="rtk__stop">
+                    <span className="rtk__pin" aria-hidden="true"><Icon name="map-pin" size={15} /></span>
+                    <small>{t('Drop')}</small>
                     <strong>{trip.drop.id === 'place-local-disposal' ? t('Within the city') : trip.drop.name}</strong>
                   </p>
                 </div>
+                <p className="rtk__cab">
+                  <Icon name="car" size={18} />
+                  <small>{t('Vehicle')}</small>
+                  <strong>{tripCategoryName(categories, trip)}</strong>
+                </p>
               </div>
-              <dl className="dn-card__stub">
-                <div>
-                  <dt><Icon name="calendar" size={16} />{t('Pickup')}</dt>
-                  <dd className="num">{trip.scheduledAt ? formatDate(trip.scheduledAt) : '—'}</dd>
-                  {trip.scheduledAt ? <dd className="rd-sub num">{formatTime(trip.scheduledAt)}</dd> : null}
-                </div>
-                <div>
-                  <dt><Icon name="car" size={16} />{t('Vehicle')}</dt>
-                  <dd>{tripCategoryName(categories, trip)}</dd>
-                </div>
-                <div>
-                  <dt><Icon name="route" size={16} />{t('Service')}</dt>
-                  <dd>{t(trip.tripType)}</dd>
-                  {trip.distanceKm ? <dd className="rd-sub num">{formatDistance(trip.distanceKm)}</dd> : null}
-                </div>
-                <div className="rd-fare">
-                  <dt><Icon name="wallet" size={16} />{t(closed ? 'Booking fare' : 'Total payable')}</dt>
-                  <dd className="num">{formatINR(total)}</dd>
-                  <dd className="rd-pay">{closed || isPaid(trip) ? t(paymentState) : trip.paid && trip.paid.totalPaid > 0 ? t('Balance {amount}', { amount: formatINR(due) }) : t(trip.paymentMethod === 'UPI' ? 'UPI to driver' : 'Cash to driver')}</dd>
-                </div>
+              <p className="rtk__strip num">
+                <span className="rtk__type">{t(trip.tripType)}</span>
+                {trip.distanceKm ? <span><Icon name="route" size={13} /> <b>{formatDistance(trip.distanceKm)}</b></span> : null}
+                {trip.durationMin ? <span><Icon name="clock" size={13} /> {t('about {time}', { time: formatDuration(trip.durationMin) })}</span> : null}
+              </p>
+              <dl className="rtk__fare">
+                <dt>
+                  <Icon name="wallet" size={15} />
+                  {t(closed ? 'Booking fare' : 'Total payable')}
+                </dt>
+                <dd className="rtk__pay">{closed || isPaid(trip) ? t(paymentState) : trip.paid && trip.paid.totalPaid > 0 ? t('Balance {amount}', { amount: formatINR(due) }) : t(trip.paymentMethod === 'UPI' ? 'UPI to driver' : 'Cash to driver')}</dd>
+                <dd className="rtk__amount num">{formatINR(total)}</dd>
               </dl>
             </section>
 
             {!closed && phase !== 'completed' ? (
               <section className="rd-status" aria-label={t('Trip status')}>
+                <h2 className="rd-status__band">{t('Trip status')}</h2>
                 <ol>
                   {STAGES.map((label, i) => (
                     <li key={label} className={i < stagesDone(trip) ? 'is-done' : i === stagesDone(trip) ? 'is-now' : ''} aria-current={i === stagesDone(trip) ? 'step' : undefined}>
@@ -692,8 +691,10 @@ export function RidePage() {
                     </li>
                   ))}
                 </ol>
-                <p>{pending ? t('Sending your request…') : ts(stageNote(trip, now))}</p>
-                {!isPaid(trip) ? <small>{t('Tolls and parking, if any, are billed at actuals.')}</small> : null}
+                <div className="rd-status__foot">
+                  <p>{pending ? t('Sending your request…') : ts(stageNote(trip, now))}</p>
+                  {!isPaid(trip) ? <small>{t('Tolls and parking, if any, are billed at actuals.')}</small> : null}
+                </div>
               </section>
             ) : null}
           </div>

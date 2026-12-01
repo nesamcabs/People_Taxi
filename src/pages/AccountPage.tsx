@@ -118,14 +118,16 @@ export function AccountPage({ variant = 'page', onClose }: { variant?: 'page' | 
     const signedOut = (
       <>
         {inDrawer ? (
-          /* The drawer's welcome card: the same deep navy as the signed-in account card. */
+          /* The drawer's welcome card: the same light ticket as the signed-in account card. */
           <section className="drawer-welcome" aria-label={t('Sign in')}>
             <span className="drawer-welcome__eyebrow">{t('Welcome to People Taxi')}</span>
             <strong className="drawer-welcome__title">{t('Sign in to your account')}</strong>
             <p className="drawer-welcome__text">{t('Manage your bookings, payments and saved details in one place.')}</p>
-            <button type="button" className="drawer-welcome__btn" onClick={() => { onClose?.(); openLoginModal({ title: msg('Sign in to account') }); }}>
-              {t('Sign in')}
-            </button>
+            <div className="drawer-welcome__foot">
+              <button type="button" className="drawer-welcome__btn" onClick={() => { onClose?.(); openLoginModal({ title: msg('Sign in to account') }); }}>
+                {t('Sign in')}
+              </button>
+            </div>
           </section>
         ) : (
         <div className="card card--center">
