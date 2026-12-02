@@ -88,26 +88,45 @@
 .ps-search:focus-within { border-color: var(--brand); background: var(--surface, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
 /* Soft tinted field with a pin: green for pickup, red for drop. */
 .ps-search__row { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; height: 100%; }
-/* One-line From / To card: tinted, with a red edge; the dot and label follow pickup (From) or drop (To). */
-.ps-search.ps-route {
+/* From / To beside the back button, as one small ticket: From above, To below, a dashed tear line with notches between.
+   The end being chosen is tinted and holds the search box; the other end is a button that switches the page to it. */
+.ps-route {
+  --ps-edge: color-mix(in srgb, var(--brand) 24%, var(--surface, #fff));
+  display: flex;
+  flex: 1;
   flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  height: auto;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: 16px;
+  min-width: 0;
+  border: 1px solid var(--ps-edge);
+  border-radius: 12px;
   background: var(--surface, #fff);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--brand) 16%, transparent);
 }
-.ps-search.ps-route:focus-within { border: 0; background: var(--surface, #fff); box-shadow: 0 4px 16px color-mix(in srgb, var(--brand) 22%, transparent); }
-.ps-route__row { display: flex; align-items: center; gap: 10px; min-width: 0; height: 48px; padding: 0 8px 0 14px; }
-.ps-route__row.is-on { background: #fff; box-shadow: inset 3px 0 0 var(--brand); }
-.ps-route__row small { flex: none; width: 34px; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
-.ps-route__dot { flex: none; width: 11px; height: 11px; }
-.ps-route__dot--from { border-radius: 50%; background: #12854a; }
-.ps-route__dot--to { border-radius: 3px; background: #d62f26; }
+.ps-route__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 35px;
+  padding: 0 4px 0 11px;
+  border-radius: 11px;
+}
+.ps-route__row.is-on { background: var(--brand-soft); }
+.ps-page button.ps-route__other { width: 100%; margin: 0; border: 0; background: transparent; box-shadow: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ps-page .ps-route > .ps-route__row + .ps-route__row { border-top: 1px dashed color-mix(in srgb, var(--brand) 38%, var(--surface, #fff)); border-top-left-radius: 0; border-top-right-radius: 0; }
+.ps-page .ps-route > .ps-route__row:not(:last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.ps-route__row + .ps-route__row::before,
+.ps-route__row + .ps-route__row::after { content: ''; position: absolute; top: -6px; width: 10px; height: 10px; border: 1px solid var(--ps-edge); border-radius: 50%; background: var(--surface, #fff); pointer-events: none; }
+.ps-route__row + .ps-route__row::before { left: -6px; clip-path: inset(0 0 0 50%); }
+.ps-route__row + .ps-route__row::after { right: -6px; clip-path: inset(0 50% 0 0); }
+.ps-route__value { flex: 1; min-width: 0; overflow: hidden; font-size: 0.86rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.ps-route__value.is-empty { color: var(--faint); font-weight: 500; }
+.ps-route__mark { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #12854a; }
+.ps-route__row[data-end='drop'] .ps-route__mark { border-radius: 2px; background: #d62f26; }
+.ps-route__label { flex: none; width: 30px; color: var(--muted); font-size: 0.68rem; font-weight: 700; }
+/* The typed text stays 16px (phones zoom into smaller fields); only the hint is smaller. */
+.ps-page .ps-route input.ps-search__input::placeholder { font-size: 14px; }
+.ps-page .ps-route .ps-search__clear { width: 30px; height: 30px; }
+.ps-page.is-compact .ps-route__row { min-height: 33px; }
 .ps-search__mark {
   --ps-mark: var(--brand);
   display: grid;
@@ -118,7 +137,8 @@
 .ps-page[data-mode='pickup'] .ps-search__mark { --ps-mark: #12854a; }
 .ps-page[data-mode='drop'] .ps-search__mark { --ps-mark: #d62f26; }
 /* 16px text: phones zoom the page into smaller fields. */
-.ps-page .ps-search input.ps-search__input {
+.ps-page .ps-search input.ps-search__input,
+.ps-page .ps-route input.ps-search__input {
   flex: 1;
   width: 100%;
   min-width: 0;
@@ -170,8 +190,6 @@
 .ps-page.is-compact .ps-bar { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); padding-bottom: 6px; }
 .ps-page.is-compact .ps-back { width: 34px; height: 34px; border-radius: 11px; }
 .ps-page.is-compact .ps-search { height: 42px; }
-.ps-page.is-compact .ps-search.ps-route { height: auto; }
-.ps-page.is-compact .ps-route__row { height: 42px; }
 
 @media (min-width: 900px) and (min-height: 600px) {
   .ps-overlay { display: grid; place-items: start center; padding: 8vh 24px 24px; background: rgb(12 18 32 / 0.55); backdrop-filter: blur(4px); }

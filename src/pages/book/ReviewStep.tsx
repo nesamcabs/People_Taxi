@@ -394,7 +394,7 @@ export function ReviewStep() {
               <div className={`rx-row${emailError ? ' is-invalid' : ''}`}>
                 <span className="rx-row__icon" aria-hidden="true"><MailIcon /></span>
                 <div className="rx-row__body">
-                  <label htmlFor="booking-email">{t('Email address (optional)')}</label>
+                  <label htmlFor="booking-email">{t('Email address')}</label>
                   <input
                     id="booking-email"
                     className="cb-input"
