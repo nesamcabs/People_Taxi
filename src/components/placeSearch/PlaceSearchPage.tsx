@@ -171,6 +171,8 @@ export function PlaceSearchPage({ config, saved, recent, value, notice, onSelect
 
   const locNote = locTried && !finding ? (locError ? LOCATION_HELP[locError.kind] : permission === 'denied' || permission === 'blocked' ? LOCATION_HELP.blocked : '') : '';
   const compact = area.height < 520;
+  // The booking form's pickup/drop pages show one line labelled From (pickup) or To (drop).
+  const route = !!config.pinMode && config.other !== undefined;
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     // The page may sit above a dialog; its own keys must not reach that dialog.
@@ -217,10 +219,21 @@ export function PlaceSearchPage({ config, saved, recent, value, notice, onSelect
           <button type="button" className="ps-back" aria-label={t('Back to booking')} onClick={onClose}>
             <PlaceIcon kind="back" size={20} />
           </button>
-          <div className="ps-search" data-no-reveal>
-            <span className="ps-search__mark" aria-hidden="true">
-              <span className="ps-search__dot" />
-            </span>
+          <div className={`ps-search ${route ? 'ps-route' : ''}`} data-no-reveal>
+            <div className={route ? 'ps-route__row is-on' : 'ps-search__row'}>
+            {route ? (
+              <>
+                <span className={`ps-route__dot ps-route__dot--${config.pinMode === 'drop' ? 'to' : 'from'}`} aria-hidden="true" />
+                <small>{t(config.pinMode === 'drop' ? 'To' : 'From')}</small>
+              </>
+            ) : (
+              <span className="ps-search__mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z" />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
+              </span>
+            )}
             <input
               ref={inputRef}
               className="ps-search__input"
@@ -257,9 +270,10 @@ export function PlaceSearchPage({ config, saved, recent, value, notice, onSelect
                   inputRef.current?.focus();
                 }}
               >
-                <PlaceIcon kind="close" size={16} />
+                <PlaceIcon kind="close" size={17} />
               </button>
             ) : null}
+            </div>
           </div>
         </header>
         <div

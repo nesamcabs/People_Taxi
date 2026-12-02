@@ -13,7 +13,9 @@ import { reverseGeocode } from '@core/services/geoService';
 import { cancellationQuote, createRideRequest, subscribeToBoardingOtp, subscribeToBooking } from '@core/services/rideService';
 import { scheduleProblem } from '@core/utils/bookingRules';
 import { isOutstation } from '@core/services/pricingService';
-import { formatINR, localMobile } from '@core/utils/format';
+import { formatINR, isValidIndianMobile, localMobile } from '@core/utils/format';
+import { composeNotes } from '@/lib/notes';
+import { BookingForSwitch, SELF_BOOKING, type BookingFor } from './BookingForSwitch';
 import { haversineKm, isValidLatLng } from '@core/utils/geo';
 import { describeError } from '@core/utils/retry';
 import { breakupFromFare } from '@core/utils/fareBreakup';
@@ -442,6 +444,8 @@ function LocalRentalsSheet() {
   const when: 'now' | 'later' = chosen ? 'later' : 'now';
   const date = chosen?.date ?? toDateInput(new Date(nowMs));
   const time = chosen?.time ?? toTimeInput(new Date(nowMs));
+  // Booking for yourself, or for someone else (their name and mobile number go with the booking).
+  const [who, setWho] = useState<BookingFor>(SELF_BOOKING);
   const [stage, setStage] = useState<Stage>(was ? was.stage : resume ? 'when' : 'pickup');
   // A drop outside the city: ask whether to book it as Outstation instead (the place is kept until the rider answers).
   const [outstationAsk, setOutstationAsk] = useState<GeoPlace | null>(null);
@@ -803,6 +807,8 @@ function LocalRentalsSheet() {
     if (!pickup) return setError(msg('Choose your pickup location.'));
     if (mode === 'pickup' && !drop) return setError(msg('Choose your drop location.'));
     if (needsHours) return setError(msg('Select how many hours you need the car.'));
+    if (who.forOther && !who.passengerName.trim()) return setError(msg('Enter the passenger’s name.'));
+    if (who.forOther && !isValidIndianMobile(who.passengerMobile)) return setError(msg('Enter the passenger’s 10-digit mobile number.'));
     if (roadTooFar && drop) return setOutstationAsk(drop);
     if (when === 'later') {
       if (!date) return setError(msg('Choose a pickup date.'));
@@ -841,7 +847,7 @@ function LocalRentalsSheet() {
         multicity: false,
         paymentMethod: 'Cash',
         couponCode: q.coupon?.code ?? '',
-        notes: '',
+        notes: composeNotes({ passengerName: who.forOther ? who.passengerName : '', passengerMobile: who.forOther ? who.passengerMobile : '' }),
         // Ride now: the current time. The server then sends the duty to the drivers at once.
         scheduledAt: when === 'now' ? ridenowBookingTime(draft.scheduledAt, Date.now(), RIDE_NOW_LEAD_MIN) : draft.scheduledAt,
         pickupChoice: when === 'now' ? 'now' : 'scheduled',
@@ -859,6 +865,7 @@ function LocalRentalsSheet() {
       kept.current = {};
       clearLocalSpots();
       setBookingAnother(false);
+      setWho(SELF_BOOKING);
       if (when === 'now') {
         // For now: stay right here. The map's pickup starts its radar while a cab is found, and the driver and cab show in this sheet.
         setPeek(false);
@@ -976,6 +983,7 @@ function LocalRentalsSheet() {
   ] as const;
   const whenBlock = (
     <>
+      <BookingForSwitch value={who} onChange={setWho} disabled={booking} />
       <div className="lr-whenpick" role="radiogroup" aria-label={t('When do you need the cab?')}>
         {whenOptions.map((o) => (
           <button key={o.id} type="button" role="radio" aria-checked={when === o.id} className={`lr-whenpick__opt ${when === o.id ? 'is-on' : ''}`} onClick={() => pickWhen(o.id)}>
@@ -1236,6 +1244,11 @@ function LocalRentalsSheet() {
         </div>
       </header>
 
+      {/* Closes the whole page (Back only steps back one stage at a time). On the Book ride sheet the same button sits beside Book ride instead, so the map stays clear. */}
+      {!rideSheet && stage === 'when' ? null : (
+        <button type="button" className="lr-close" aria-label={t('Close')} onClick={leave}><Icon name="close" size={20} /></button>
+      )}
+
       {picking ? (
         <>
           <div className="lr-find">
@@ -1410,9 +1423,17 @@ function LocalRentalsSheet() {
             <div className="lr-foot">
               {error ? <p className="lr-warn" role="alert">{t(error)}</p> : null}
               {!online ? <p className="lr-warn" role="alert">{t('You’re offline. Reconnect to book.')}</p> : null}
-              <button type="button" className="lr-cta" onClick={() => void book()} disabled={booking} aria-busy={booking || undefined}>
-                {t(booking ? 'Booking…' : when === 'now' ? 'Book ride' : 'Schedule ride')}
-              </button>
+              <div className="lr-foot__row">
+                <button type="button" className="lr-foot__back" aria-label={t('Back')} onClick={back} disabled={booking}>
+                  <Icon name="arrow-left" size={20} />
+                </button>
+                <button type="button" className="lr-cta" onClick={() => void book()} disabled={booking} aria-busy={booking || undefined}>
+                  {t(booking ? 'Booking…' : when === 'now' ? 'Book ride' : 'Schedule ride')}
+                </button>
+                <button type="button" className="lr-foot__back lr-foot__close" aria-label={t('Close')} onClick={leave} disabled={booking}>
+                  <Icon name="close" size={20} />
+                </button>
+              </div>
             </div>
           </section>
         ))}

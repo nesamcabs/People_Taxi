@@ -59,14 +59,14 @@ html body .bf .svc-note.svc-note--lamp:focus-visible { outline: 2px solid var(--
   /* The lamp drives along the top edge when the trip changes: it pulls away gently and slows before it stops. */
   transition: left 1.4s cubic-bezier(0.45, 0, 0.25, 1), transform 1.4s cubic-bezier(0.45, 0, 0.25, 1);
 }
-/* One Way parks it on the left, Round Trip on the right; the other services keep it in the centre. */
-.svc-note--oneway .svc-lamp__tag { left: 15px; transform: translateX(0); }
-.svc-note--roundtrip .svc-lamp__tag { left: calc(100% - 15px); transform: translateX(-100%); }
-.svc-lamp__view { flex: 1; min-width: 0; display: grid; overflow: hidden; }
+/* The text is centred in the whole box (the whole box opens the details when tapped). */
+.svc-lamp__view { flex: 1; min-width: 0; display: grid; overflow: hidden; padding-inline: 4px; }
 .svc-lamp__point {
   grid-area: 1 / 1;
   display: flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: 9px;
   min-width: 0;
   color: #0f1f3d;
@@ -76,13 +76,6 @@ html body .bf .svc-note.svc-note--lamp:focus-visible { outline: 2px solid var(--
   visibility: hidden;
 }
 .svc-lamp__point.is-on { visibility: visible; animation: svc-lamp-up 0.45s ease; }
-.svc-lamp__mark { flex: none; width: 21px; height: 21px; }
-.svc-lamp__mark circle { fill: #e3edff; }
-.svc-lamp__mark path { stroke: var(--brand, #1665e8); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.svc-lamp__steps { flex: none; display: flex; flex-direction: column; gap: 3px; }
-.svc-lamp__steps i { width: 5px; height: 5px; border-radius: 3px; background: #c7d8fb; transition: height 0.25s ease, background 0.25s ease; }
-.svc-lamp__steps i.is-on { height: 12px; background: var(--brand, #1665e8); }
-.svc-lamp__info { flex: none; display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border: 1.5px solid var(--brand, #1665e8); border-radius: 50%; color: var(--brand, #1665e8); font-size: 0.8125rem; font-weight: 900; line-height: 1; }
 @keyframes svc-lamp-up {
   from { transform: translateY(110%); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
