@@ -3295,3 +3295,21 @@ html[data-hero-logo='in'] .ride-chip {
 .bf .bf-multicity .bf-cell--schedule .bf-time {
   justify-content: space-between;
 }
+
+/* Pickup date and time icons are alive: the clock's hands turn like time running, and the calendar flips a page now and then. */
+.clock-icon__min,
+.clock-icon__hour { transform-origin: 12px 12px; }
+.clock-icon__min { animation: clock-turn 6s linear infinite; }
+.clock-icon__hour { animation: clock-turn 72s linear infinite; }
+@keyframes clock-turn {
+  to { transform: rotate(360deg); }
+}
+.bf .bf-datewrap::after { animation: calendar-flip 4.5s ease-in-out infinite; }
+@keyframes calendar-flip {
+  0%, 78%, 100% { transform: perspective(70px) rotateX(0deg); }
+  86% { transform: perspective(70px) rotateX(88deg); }
+  94% { transform: perspective(70px) rotateX(-12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clock-icon__min, .clock-icon__hour, .bf .bf-datewrap::after { animation: none; }
+}

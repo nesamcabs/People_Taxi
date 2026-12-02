@@ -30,6 +30,7 @@ export const TA_TRIPS: Record<string, string> = {
   'Your full name': 'உங்கள் முழுப் பெயர்',
   Code: 'குறியீடு',
   'Contact number': 'தொடர்பு எண்',
+  'Email address': 'மின்னஞ்சல் முகவரி',
   'Email address (optional)': 'மின்னஞ்சல் முகவரி (விருப்பம்)',
   'Booking for someone else': 'வேறொருவருக்காக புக் செய்கிறேன்',
   'Add another passenger’s mobile number only with their permission.': 'மற்றொரு பயணியின் மொபைல் எண்ணை அவர்களின் அனுமதியுடன் மட்டும் சேர்க்கவும்.',

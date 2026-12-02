@@ -827,14 +827,11 @@
 .lr-whenpick__opt.is-on .lr-whenpick__icon { background: var(--brand-gradient, linear-gradient(135deg, #2a7bff 0%, #1451d6 55%, #0d3aa8 100%)); color: #fff; }
 .lr-whenpick__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .lr-whenpick__text strong { overflow: hidden; color: var(--ink, #14171c); font-size: 0.88rem; font-weight: 900; line-height: 1.15; white-space: nowrap; text-overflow: ellipsis; }
-.lr-whenpick__text small { overflow: hidden; color: var(--muted, #5b6472); font-size: 0.72rem; font-weight: 700; line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; }
-.lr-whenpick__opt.is-on .lr-whenpick__text small { color: var(--brand-ink, var(--brand, #1665e8)); }
 @media (max-width: 899.98px) {
   .lr-whenpick { gap: 6px; }
   .lr-whenpick__opt { gap: 6px; min-height: 44px; padding: 3px 8px; border-radius: 12px; }
   .lr-whenpick__icon { width: 26px; height: 26px; }
   .lr-whenpick__text strong { font-size: 0.82rem; }
-  .lr-whenpick__text small { font-size: 0.68rem; }
 }
 
 /* Pickup and drop in one card: two slim rows joined by a dotted line (Uber style), leaving more of the sheet for the rides. */
@@ -1316,3 +1313,81 @@
 .lr-who__code { flex: none; padding: 1px 6px; border: 1px solid var(--brand-tint, #f6d3d7); border-radius: 8px; background: var(--brand-soft); color: var(--ink, #14171c); font-size: .68rem; font-weight: 800; line-height: 1.4; }
 .lr-opts__who input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--line-strong, #d5dae2); border-radius: 12px; background: #fff; color: var(--ink, #14171c); font: inherit; font-size: .88rem; font-weight: 700; }
 .lr-opts__who input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }
+
+/* The box and Ride now / Schedule share one row; the box drops a small bubble with the ways to pay. */
+.lr-whenrow { position: relative; display: flex; align-items: stretch; gap: 8px; }
+.lr-whenrow > .lr-whenpick { flex: 1; min-width: 0; }
+.lr-opts { position: relative; flex: none; }
+.lr-opts__btn { box-sizing: border-box; position: relative; display: flex; align-items: center; justify-content: center; gap: 3px; height: 100%; min-height: 48px; padding: 4px 9px; border: 1px solid var(--line-strong, #d5dae2); border-radius: 14px; background: var(--surface, #fff); color: var(--brand); font: inherit; cursor: pointer; transition: border-color 160ms ease, background 160ms ease; }
+.lr-opts__btn:hover, .lr-opts__btn.is-open { border-color: var(--brand); background: var(--brand-soft); }
+.lr-opts__btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.lr-opts__btn:disabled { opacity: .6; cursor: not-allowed; }
+.lr-opts__face { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brand-soft); font-size: 14px; }
+.lr-opts__face b { font-weight: 900; line-height: 1; }
+.lr-opts__chev { transition: transform 160ms ease; }
+.lr-opts__btn.is-open .lr-opts__chev { transform: rotate(180deg); }
+.lr-opts__dot { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 2px #fff; }
+.lr-opts__panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; display: grid; gap: 8px; width: min(300px, calc(100vw - 32px)); padding: 12px; border: 1px solid var(--line, #e3e7ee); border-radius: 18px; background: #fff; box-shadow: 0 20px 38px -16px rgb(15 23 42 / .35); }
+.lr-opts__head { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 0; color: var(--muted, #5b6472); font-size: .64rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+.lr-opts__head::before, .lr-opts__head::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--brand); }
+.lr-opts__note { margin: -2px 6px 2px; color: var(--muted, #5b6472); font-size: .68rem; font-weight: 700; line-height: 1.35; text-align: center; }
+.lr-opts__panel { position: fixed; top: auto; z-index: 2000; overflow: visible; gap: 6px; width: min(256px, calc(100vw - 32px)); padding: 10px 10px 8px; border-radius: 16px; box-shadow: 0 16px 30px -14px rgb(15 23 42 / .35); }
+.lr-opts__arrow { position: absolute; top: -6px; width: 11px; height: 11px; margin-left: -5px; border: solid var(--line, #e3e7ee); border-width: 1px 0 0 1px; background: #fff; transform: rotate(45deg); }
+.lr-paymark { display: block; overflow: visible; }
+.lr-opts__face .lr-paymark--cash { transform-origin: 50% 60%; animation: lr-paymark-sway 3.6s ease-in-out infinite; }
+@keyframes lr-paymark-sway { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-9deg); } 86% { transform: rotate(7deg); } 94% { transform: rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .lr-opts__face .lr-paymark--cash { animation: none; } }
+.lr-pay__head { display: flex; align-items: center; gap: 8px; margin: 0 2px 2px; color: var(--muted, #5b6472); font-size: .6rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+.lr-pay__head::after { content: ''; flex: 1; border-top: 1.5px dashed #dfe3ea; }
+.lr-pay { display: grid; gap: 4px; }
+.lr-pay__row { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 10px 7px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--ink, #14171c); font: inherit; text-align: left; cursor: pointer; transition: background 140ms ease; }
+.lr-pay__row:hover:not(:disabled):not(.is-on) { background: #f6f7f9; }
+.lr-pay__row:disabled { opacity: .5; cursor: not-allowed; }
+.lr-pay__row:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.lr-pay__row.is-on { background: var(--brand-soft, #eaf1ff); }
+.lr-pay__row.is-on::before { content: ''; position: absolute; left: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--brand); }
+.lr-pay__ico { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; background: #f1f3f6; color: var(--muted, #5b6472); }
+.lr-pay__row.is-on .lr-pay__ico { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgb(15 23 42 / .12); }
+.lr-pay__txt { display: grid; flex: 1; min-width: 0; gap: 1px; }
+.lr-pay__txt strong { font-size: .82rem; font-weight: 800; line-height: 1.2; }
+.lr-pay__txt small { color: var(--muted, #5b6472); font-size: .64rem; font-weight: 600; line-height: 1.3; }
+.lr-pay__radio { flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 2px solid #c9cfd8; border-radius: 50%; background: #fff; }
+.lr-pay__row.is-on .lr-pay__radio { border-color: var(--brand); background: radial-gradient(circle, var(--brand) 0 38%, #fff 42%); }
+@media (max-width: 899.98px) {
+  .lr-whenrow { gap: 6px; }
+  .lr-opts__btn { min-height: 38px; padding-inline: 6px; border-radius: 11px; }
+  .lr-opts__face { width: 22px; height: 22px; font-size: 12px; }
+  .lr-opts__face svg { width: 13px; height: 13px; }
+}
+
+/* Compact Back · Book ride · Close bar. */
+.lr-foot .lr-foot__row { align-items: center; margin-top: 6px; }
+.lr-foot .lr-foot__row .lr-cta { min-height: 40px; margin: 0; border-radius: 11px; font-size: 0.875rem; }
+.lr-foot .lr-foot__row .lr-foot__back { width: 34px; min-width: 34px; max-width: 34px; height: 34px; min-height: 34px; max-height: 34px; border-radius: 10px; }
+.lr-foot .lr-foot__row .lr-foot__back svg { width: 16px; height: 16px; }
+
+/* The collapse handle: a small two-wing arrow in the brand colour. Points down while the sheet is open, up once it is closed. */
+.lr-gripbtn { height: 16px; }
+.lr-gripbtn::before, .lr-gripbtn::after { content: ''; position: absolute; left: 50%; top: 5px; width: 11px; height: 3px; border-radius: 3px; background: var(--brand); transition: rotate 220ms ease, opacity 140ms ease; }
+.lr-gripbtn::before { margin-left: -10px; rotate: 18deg; }
+.lr-gripbtn::after { margin-left: -1px; rotate: -18deg; }
+.lr-gripbtn[aria-expanded='false']::before { rotate: -18deg; }
+.lr-gripbtn[aria-expanded='false']::after { rotate: 18deg; }
+.lr-gripbtn:active::before, .lr-gripbtn:active::after { opacity: 0.6; }
+.lr-gripbtn:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .lr-gripbtn::before, .lr-gripbtn::after { transition: none; } }
+.lr-sheet--ride .lr-grip { width: 20px; height: 3px; margin: 2px auto 8px; border-radius: 3px; background: var(--brand); } /* Booked ride sheet: the same small brand mark; nothing to tap here, so no arrow. */
+
+/* Small icon motion: the bolt pulses, the clock's minute hand goes round. Still for people who prefer less motion. */
+.lr-whenicon { display: block; width: 16px; height: 16px; }
+.lr-whenicon__min { transform-box: view-box; transform-origin: 12px 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .lr-whenicon--bolt { animation: lr-bolt 1.6s ease-in-out infinite; }
+  .lr-whenicon__min { animation: lr-tick 5s linear infinite; }
+}
+@keyframes lr-bolt {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(1.2) rotate(-6deg); opacity: 0.85; }
+  60% { transform: scale(1); opacity: 1; }
+}
+@keyframes lr-tick { to { transform: rotate(360deg); } }
