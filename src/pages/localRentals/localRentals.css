@@ -1260,3 +1260,59 @@
   .lr-finding__beacon, .lr-dots i, .lr-finding__steps li.is-now::before, .lr-finding__steps li.is-now::after { animation: none; }
   .lr-dots i { opacity: 1; }
 }
+
+/* ── Close X, Back + Book ride + X row, and "Booking for" (same as the other NESAM sites) ── */
+/* The X at the top right of the map: leaves the whole page. */
+.lr-close { position: absolute; z-index: 7; top: 10px; right: 12px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--surface, #fff); color: var(--ink, #14171c); box-shadow: 0 6px 18px rgb(15 23 42 / 0.2); cursor: pointer; transition: transform 160ms ease; }
+.lr-close:active { transform: scale(0.94); }
+.lr-close:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* Phones: Back sits at the left of the Book ride button, as on the review page. */
+.lr-foot__row { display: flex; align-items: stretch; gap: 10px; }
+.lr-foot__row .lr-cta { flex: 1; min-width: 0; }
+.lr-foot__back { flex: none; align-self: center; display: grid; place-items: center; box-sizing: border-box; width: 38px; min-width: 38px; max-width: 38px; height: 38px; min-height: 38px; max-height: 38px; padding: 0; border: 1.5px solid var(--brand); border-radius: 12px; background: var(--brand-soft); color: var(--brand); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--brand) 55%, transparent); cursor: pointer; transition: background-color 140ms ease, color 140ms ease, transform 140ms ease; }
+.lr-foot__back svg { width: 18px; height: 18px; stroke-width: 2.6; }
+.lr-foot__back:hover { background: var(--brand); color: #fff; }
+.lr-foot__back:active { transform: scale(0.95); }
+.lr-foot__back:disabled { opacity: 0.5; cursor: not-allowed; }
+/* "Booking for" switch above Ride now / Schedule: always visible, name + mobile open under it. */
+.lr-for { display: grid; gap: 8px; margin-bottom: 10px; }
+.lr-for__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 0 2px; }
+.lr-for__label { flex: none; color: var(--muted, #5b6472); font-size: .64rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.lr-for__chips { display: flex; gap: 6px; min-width: 0; }
+.lr-for__chip { display: inline-flex; align-items: center; gap: 6px; min-width: 0; min-height: 30px; padding: 0 12px 0 9px; border: 1.5px solid var(--line-strong, #d5dae2); border-radius: 999px; background: #fff; color: var(--muted, #5b6472); font: inherit; font-size: .76rem; font-weight: 800; white-space: nowrap; cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease; }
+.lr-for__chip > i { flex: none; width: 12px; height: 12px; border: 2px solid #cfd5df; border-radius: 50%; background: #fff; transition: border-color 140ms ease, background 140ms ease; }
+.lr-for__chip.is-on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink, var(--brand)); }
+.lr-for__chip.is-on > i { border-color: var(--brand); background: radial-gradient(circle, var(--brand) 0 38%, #fff 42%); }
+.lr-for__chip:disabled { opacity: .55; cursor: not-allowed; }
+.lr-for__chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.lr-for { margin-bottom: 6px; }
+/* Passenger name and number, as on the review page: outlined icons joined by a dashed line, the label over the value, a fine rule under each. */
+.lr-who { position: relative; display: grid; gap: 2px; padding: 2px 2px 10px; }
+.lr-who::before { content: ''; position: absolute; top: 34px; bottom: 34px; left: 17px; border-left: 2px dashed var(--brand-tint, #f6d3d7); pointer-events: none; }
+.lr-who__row { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 3px 2px; }
+.lr-who__icon { position: relative; z-index: 1; display: grid; flex: none; place-items: center; width: 28px; height: 28px; box-sizing: border-box; border: 1.5px solid var(--brand-line, #f3c9ce); border-radius: 50%; background: #fff; color: var(--brand); transition: background-color 150ms ease, color 150ms ease; }
+.lr-who__icon svg { width: 14px; height: 14px; }
+.lr-who__row:focus-within .lr-who__icon { border-color: var(--brand); background: var(--brand); color: #fff; }
+.lr-who__body { display: grid; flex: 1; min-width: 0; padding-bottom: 3px; border-bottom: 1px solid var(--brand-soft); transition: border-color 150ms ease; }
+.lr-who__row:focus-within .lr-who__body { border-bottom-color: var(--brand); }
+.lr-who__body label { overflow: hidden; color: var(--muted, #5b6472); font-size: .62rem; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.lr-who .lr-who__body input { box-sizing: border-box; width: 100%; height: 22px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none; color: var(--ink, #14171c); font: inherit; font-size: .8rem; font-weight: 800; text-align: left; text-overflow: ellipsis; }
+.lr-who .lr-who__body input::placeholder { color: var(--faint, #9aa6ba); font-weight: 500; }
+/* A small OK at the right end of the mobile number line, in the free space beside the number. */
+.lr-who__ok { flex: none; align-self: center; box-sizing: border-box; min-width: 46px; min-height: 26px; margin-bottom: 0; padding: 0 13px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font: inherit; font-size: .72rem; font-weight: 800; letter-spacing: .02em; cursor: pointer; box-shadow: none; transition: opacity 140ms ease, transform 140ms ease; }
+.lr-who__ok:active:not(:disabled) { transform: scale(.97); }
+.lr-who__ok:disabled { opacity: .4; box-shadow: none; cursor: not-allowed; }
+.lr-who-sum { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 2px 2px 0; }
+.lr-who-sum > .lr-who__icon { width: 28px; height: 28px; }
+.lr-who-sum > .lr-who__icon svg { width: 14px; height: 14px; }
+/* Icon at the left, name and number together on one line, Edit at the right. */
+.lr-who-sum__text { display: flex; flex: 1; align-items: baseline; gap: 8px; min-width: 0; }
+.lr-who-sum__text small { flex: none; white-space: nowrap; }
+.lr-who-sum__text strong { min-width: 0; overflow: hidden; color: var(--ink, #14171c); font-size: .8rem; font-weight: 800; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.lr-who-sum__text small { color: var(--muted, #5b6472); font-size: .68rem; font-weight: 700; }
+.lr-who-sum__edit { flex: none; min-height: 24px; padding: 0 11px; border: 1.5px solid var(--brand); border-radius: 999px; background: #fff; color: var(--brand); font: inherit; font-size: .68rem; font-weight: 800; cursor: pointer; }
+.lr-who__pax { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lr-who__pax input { flex: 1; min-width: 0; }
+.lr-who__code { flex: none; padding: 1px 6px; border: 1px solid var(--brand-tint, #f6d3d7); border-radius: 8px; background: var(--brand-soft); color: var(--ink, #14171c); font-size: .68rem; font-weight: 800; line-height: 1.4; }
+.lr-opts__who input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--line-strong, #d5dae2); border-radius: 12px; background: #fff; color: var(--ink, #14171c); font: inherit; font-size: .88rem; font-weight: 700; }
+.lr-opts__who input:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-soft); }

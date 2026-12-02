@@ -210,6 +210,7 @@ export function BookingForm({
       popularLabel: t(airportOnly ? 'Airports' : service === 'rental' && f === 'pickup' ? 'Your city' : 'Popular locations'),
       near: f === 'drop' ? (pickup ?? position) : position,
       pinMode: airportOnly ? undefined : f,
+      other: (f === 'pickup' ? drop : pickup) ?? null,
       ...(airportOnly ? { resultFilter: isAirportPlace, subtitle: t('Search for an airport.'), placeholder: t('Search airport'), emptyText: t('No airports found. Try the airport or city name.') } : {}),
       check: airportOnly ? (p) => (isAirportPlace(p) ? '' : t('Choose an airport for this transfer.')) : service === 'airport' ? (p) => (isAirportPlace(p) ? t('The other end of an airport transfer should be your city address, not an airport.') : '') : undefined,
     };
