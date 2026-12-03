@@ -237,7 +237,8 @@ export function ReviewStep() {
       const res = await createRideRequest({
         awaitPayment: payOnline,
         paymentOption: payChoice.id,
-        fuelType: draft.fuelType === 'cng' ? 'cng' : undefined,
+        // Diesel is saved too when the page offered a fuel choice (a cab with a CNG rate): the customer saw Diesel selected. With no choice offered nothing is saved.
+        fuelType: draft.fuelType === 'cng' ? 'cng' : [...q.entries.values()].some((e) => !!e?.cng) ? 'diesel' : undefined,
         profile,
         pickup,
         drop,
