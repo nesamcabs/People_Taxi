@@ -353,7 +353,7 @@ export interface RideRequestInput {
   bookingSource?: string;
   rentalHours?: number | null;
   /** 'cng' books the trip on the vehicle's CNG rate card (One Way and Round Trip). */
-  fuelType?: 'cng';
+  fuelType?: 'cng' | 'diesel';
   brand?: string;
 }
 
@@ -376,7 +376,7 @@ export async function createRideRequest(input: RideRequestInput): Promise<RideRe
   await callBackend('createBooking', { requestId, pickup: input.pickup, drop: input.drop, stops: input.tripType === 'Round Trip' ? input.stops ?? [] : [], termsAccepted: input.termsAccepted === true, ...(input.morningCutoffAccepted === true ? { morningCutoffAccepted: true } : {}), ...(input.awaitPayment === true ? { awaitPayment: true } : {}), ...(input.paymentOption ? { paymentOption: input.paymentOption } : {}),
     categoryId: input.category.id, tripType: input.multicity && input.tripType === 'Round Trip' ? 'Multicity' : input.tripType, expectedFare: input.fare.total,
     ...(input.fare.gstDetails ? { expectedGst: gstSignature(input.fare) } : {}),
-    addOns: input.addOns, paymentMethod: input.paymentMethod, couponCode: input.couponCode, notes: input.notes, fuelType: input.fuelType === 'cng' ? 'cng' : undefined,
+    addOns: input.addOns, paymentMethod: input.paymentMethod, couponCode: input.couponCode, notes: input.notes, fuelType: input.fuelType === 'cng' ? 'cng' : input.fuelType === 'diesel' ? 'diesel' : undefined,
     whatsapp: input.whatsapp, email: input.email || undefined,
     scheduledAt: input.scheduledAt.toISOString(), pickupChoice: input.pickupChoice, tripEndAt: input.tripType === 'Round Trip' ? input.tripEndAt?.toISOString() : undefined,
     tripDays: input.tripType === 'Round Trip' && !input.multicity && input.tripDays ? input.tripDays : undefined,
