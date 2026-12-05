@@ -295,6 +295,8 @@ export const TA_BOOKING: Record<string, string> = {
   'Modify pickup date, time and trip days': 'பிக்அப் தேதி, நேரம், பயண நாட்களை மாற்று',
   Modify: 'மாற்று',
   'about {time}': 'சுமார் {time}',
+  'Hill charge added to fare.': 'மலைப்பகுதிக் கட்டணம் சேர்க்கப்பட்டது.',
+  'Hill charge added, team will confirm.': 'மலைப்பகுதிக் கட்டணம் சேர்க்கப்படும்; குழு உறுதிசெய்யும்.',
   'A hill station charge is added to your fare.': 'உங்கள் கட்டணத்தில் மலைப்பகுதிக் கட்டணம் சேர்க்கப்பட்டுள்ளது.',
   'A hill station charge is added to your fare and confirmed by our team.': 'மலைப்பகுதிக் கட்டணம் சேர்க்கப்படும்; எங்கள் குழு உறுதிசெய்யும்.',
   '5-hour and 8-hour packages do not apply.': '5 மணி, 8 மணி பேக்கேஜ்கள் பொருந்தாது.',
