@@ -8,6 +8,7 @@ import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 import '@fontsource/nunito/900.css';
 import './styles/tokens.css';
+import './components/leadAssist.css';
 import './styles/base.css';
 import './styles/ui.css';
 import './styles/shell.css';
@@ -54,6 +55,10 @@ import { keepHomeBehindEveryScreen } from './lib/homeNav';
 import { installStaleVersionReload, installVersionCheck } from '@/shared/components/RouteErrorBoundary';
 import { prefetchWhenIdle, registerDeviceCache } from '@/lib/deviceCache';
 import { App } from './App';
+import { loadSupportNumbers } from '@core/services/supportNumbers';
+
+// The office's support number, if it set one.
+void loadSupportNumbers({ getItem: (k) => window.localStorage.getItem(k), setItem: (k, v) => window.localStorage.setItem(k, v) });
 
 keepHomeBehindEveryScreen();
 installStaleVersionReload();

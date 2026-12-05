@@ -43,7 +43,9 @@
 @media (prefers-reduced-motion: reduce) { .choose .trip-sum__edit { transition: none; } }
 
 /* Hill station notice: a slim card straight under the trip summary. */
-.choose .hillnote { display: flex; align-items: center; gap: 10px; margin: -4px 0 10px; padding: 8px 12px 8px 10px; border: 1px solid var(--amber-line); border-radius: var(--r-md); background: linear-gradient(115deg, var(--amber-soft) 0%, #fff 90%); }
-.choose .hillnote__icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: #fff; color: var(--amber); box-shadow: 0 0 0 1px var(--amber-line) inset; }
-.choose .hillnote__text { display: grid; gap: 2px; min-width: 0; color: var(--ink-3); font-size: .78rem; font-weight: 600; line-height: 1.4; }
+/* One-line chip (design B, 6 Dec): the place in bold, the message after a thin divider; wraps on a narrow phone. */
+.choose .hillnote { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: -4px 0 10px; padding: 7px 14px 7px 10px; border: 1px solid var(--amber-line); border-radius: 22px; background: var(--amber-soft); }
+.choose .hillnote__icon { flex: none; display: grid; place-items: center; color: var(--amber); }
+.choose .hillnote__text { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; color: var(--ink-3); font-size: .8rem; font-weight: 600; line-height: 1.4; }
 .choose .hillnote__text strong { color: var(--ink); font-size: .85rem; font-weight: 800; }
+.choose .hillnote__text span { padding-left: 8px; border-left: 1px solid var(--amber-line); }
