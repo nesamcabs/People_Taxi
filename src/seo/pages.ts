@@ -30,7 +30,7 @@ export const SUPPORT_SEO: SeoProps = {
 
 export const ABOUT_SEO: SeoProps = {
   title: 'About People Taxi',
-  description: 'People Taxi by NESAM Tours and Travels Private Limited: outstation cabs, one-way drop taxis, round trips, airport transfers and local rentals across Tamil Nadu, Bangalore and Pondicherry.',
+  description: 'People Taxi by Nesam Tours & Travels Private Limited: outstation cabs, one-way drop taxis, round trips, airport transfers and local rentals across Tamil Nadu, Bangalore and Pondicherry.',
   canonical: '/about',
 };
 

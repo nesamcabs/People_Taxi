@@ -379,6 +379,9 @@ function ProfileMenu() {
   );
 }
 
+/** The street address as in the registration papers, for the footer company line. */
+const FOOTER_ADDRESS = "77/B, Goundar Street, Koduvilarpatti, Theni, Tamil Nadu 625534";
+
 function Footer() {
   const scrollToConsole = () => scrollToBookingForm();
   const t = useT();
@@ -485,6 +488,11 @@ function Footer() {
             </ul>
           </nav>
         </div>
+        <p className="footer__company">
+          <strong>People Taxi</strong> is a brand of <strong>{COMPANY_LEGAL_NAME}</strong>
+          <i aria-hidden="true" />{FOOTER_ADDRESS}
+          <i aria-hidden="true" />Phone: <a href={`tel:${SUPPORT.phone}`}>{SUPPORT.display}</a>
+        </p>
         <div className="footer__legal">
           <span>© {new Date().getFullYear()} People Taxi · {t('A Unit of {company}', { company: COMPANY_LEGAL_NAME })}</span>
           <span>{t('Cash or UPI to your driver · nothing is charged when you book')}</span>
