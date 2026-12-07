@@ -11,6 +11,7 @@ import { newId } from '@core/services/callables';
 import { useCustomerData } from '@/state/customer';
 import { useAuth } from '@/state/Auth';
 import { useBooking } from '@/state/Booking';
+import { stopLimit, useStopRules } from '@/lib/stopLimits';
 import { setPendingReturn } from '@/lib/pendingReturn';
 import { saveDraft } from '@/lib/draft';
 import { loadMulticityDraft, multicityInstant, validMulticityDate, validMulticityPlace, type MulticityDraft } from '@core/utils/multicityDraft';
@@ -24,7 +25,7 @@ import { PlaceField } from '@/components/PlaceField';
 import { TimePicker, formatTime12 } from '@/components/TimePicker';
 import { DatePicker, opensDatePicker } from '@/components/DatePicker';
 import { QUICK_CITIES } from './content';
-import { msg, useT } from '@/i18n';
+import { msg, translate, useT } from '@/i18n';
 
 type StoredMulticityState = MulticityDraft;
 
@@ -35,7 +36,6 @@ function loadStoredState(): StoredMulticityState {
   catch { return loadMulticityDraft(null); }
 }
 
-const MAX_CITIES = 10;
 
 function saveStoredState(state: StoredMulticityState) {
   try {
@@ -88,6 +88,8 @@ export function MulticityForm() {
     });
   }, [position, state.pickup]);
   const [addingStop, setAddingStop] = useState(false);
+  // The office sets how many cities a tour may pass through (a tour is booked for one date).
+  const maxCities = stopLimit(useStopRules().multicity);
   const [timeFor, setTimeFor] = useState<'pickup' | 'return' | null>(null);
   const [dateOpen, setDateOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -195,6 +197,8 @@ export function MulticityForm() {
     if (filledStops.length === 0) {
       err.stops = msg('Add at least one city between pickup and drop.');
     }
+
+    if (filledStops.length > maxCities) err.stops = translate('This trip can have up to {n} stops. Please remove the extra ones.', { n: maxCities });
 
     // Verify consecutive duplicates across the ordered itinerary
     const allPoints = [state.pickup, ...filledStops.map((s) => s.place), state.drop].filter(Boolean) as GeoPlace[];
@@ -305,7 +309,7 @@ export function MulticityForm() {
             </button>
           </div>
         ) : null}
-        {cities.length < MAX_CITIES && !addingStop ? (
+        {cities.length < maxCities && !addingStop ? (
           <div className="bf-route__tools">
             <button type="button" className={`bf-round-stop-add ${errors.stops ? 'is-invalid' : ''}`} onClick={() => setAddingStop(true)}>
               <Icon name="plus" size={16} /> {t('Add stop')}
