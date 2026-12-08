@@ -44,7 +44,7 @@ const nav = `<nav aria-label="Site">${list([
   link(`tel:${SITE.phone}`, `Call ${PHONE_DISPLAY}`),
 ])}</nav>`;
 
-const footer = `<footer><p>${e(SITE.legalName)}, Theni, Tamil Nadu 625531, India. 24/7 helpline ${link(`tel:${SITE.phone}`, PHONE_DISPLAY)} · ${e(SITE.email)}</p></footer>`;
+const footer = `<footer><p>${e(SITE.legalName)}, 77/B, Goundar Street, Koduvilarpatti, Theni, Tamil Nadu 625534, India. 24/7 helpline ${link(`tel:${SITE.phone}`, PHONE_DISPLAY)} · ${e(SITE.email)}</p></footer>`;
 
 const wrap = (inner: string) =>
   `<p class="seo-js-note">${e(SITE.name)} needs JavaScript for live booking. You can also book by phone: ${link(`tel:${SITE.phone}`, PHONE_DISPLAY)}.</p>` +
