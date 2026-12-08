@@ -65,3 +65,5 @@ html body .cb .rx .rx-code--mini .icon { right: 3px; }
   html body .cb .rx .rx-sheet .cb-error { padding-left: 45px; }
 }
 @media (prefers-reduced-motion: reduce) { html body .cb .rx .rx-row, html body .cb .rx .rx-row__icon { transition: none; } }
+
+html body .cb .rx .rx-row__body .cb-input[type='email'] { font-size: clamp(.7rem, 3.3vw, .82rem); font-weight: 700; letter-spacing: -.01em; }

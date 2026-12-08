@@ -159,7 +159,7 @@ function LeafletPinMap({ picking, target, pins, sheetH, onPick, me, road, pulse,
     if (!g) return;
     g.clearLayers();
     for (const d of cabs) {
-      L.marker([d.lat, d.lng], { icon: L.divIcon({ className: 'lr-cabwrap', html: cabDotHtml(d), iconSize: [32, 32], iconAnchor: [16, 16] }), keyboard: false, interactive: false, zIndexOffset: -50 }).addTo(g);
+      L.marker([d.lat, d.lng], { icon: L.divIcon({ className: 'lr-cabwrap', html: cabDotHtml(d, cabs), iconSize: [120, 120], iconAnchor: [60, 60] }), keyboard: false, interactive: false, zIndexOffset: -50 }).addTo(g);
     }
   }, [cabDotKey(cabs)]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -228,7 +228,6 @@ function GooglePinMap({ picking, target, pins, sheetH, onPick, onFail, me, road,
   const map = useRef<any>(null);
   const overlays = useRef<any[]>([]);
   const cabMarks = useRef<any[]>([]);
-  const meMarker = useRef<any>(null);
   const last = useRef<LatLng | null>(null);
   const placed = useRef(false); // set once the first position has been applied: Google's first idle event is not the rider moving the pin
   const gesture = useRef(false); // true only after the rider dragged or pinched: Google's own resizes and recentring must never count as moving the pin
@@ -268,8 +267,6 @@ function GooglePinMap({ picking, target, pins, sheetH, onPick, onFail, me, road,
       overlays.current = [];
       cabMarks.current.forEach((o) => o.setMap?.(null));
       cabMarks.current = [];
-      meMarker.current?.setMap(null);
-      meMarker.current = null;
       if (map.current) window.google?.maps?.event?.clearInstanceListeners(map.current);
       map.current = null;
     };
@@ -287,15 +284,24 @@ function GooglePinMap({ picking, target, pins, sheetH, onPick, onFail, me, road,
     m.setZoom(target.zoom ?? 16);
   }, [target?.n, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The rider's own position: a blue dot that stays on the map whatever the pin does.
+  // The rider's own position: a small blue dot that stays on the map whatever the pin does. It is an overlay, not a marker,
+  // so that a car standing at the same spot is drawn over it.
   useEffect(() => {
     const m = map.current;
     const maps = window.google?.maps;
-    if (!m || !maps || !ready) return;
-    if (!me) { meMarker.current?.setMap(null); meMarker.current = null; return; }
-    const pos = { lat: me.lat, lng: me.lng };
-    if (meMarker.current) meMarker.current.setPosition(pos);
-    else meMarker.current = new maps.Marker({ map: m, position: pos, clickable: false, zIndex: 4, title: 'Your location', icon: { path: maps.SymbolPath.CIRCLE, scale: 8, fillColor: '#1a73e8', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 3 } });
+    if (!m || !maps || !ready || !me) return undefined;
+    const holder = document.createElement('div');
+    holder.className = 'lr-megwrap';
+    holder.innerHTML = '<span class="lr-me lr-me--g" title="Your location"></span>';
+    const ov = new maps.OverlayView();
+    ov.onAdd = () => ov.getPanes().overlayLayer.appendChild(holder);
+    ov.draw = () => {
+      const pt = ov.getProjection()?.fromLatLngToDivPixel(new maps.LatLng(me.lat, me.lng));
+      if (pt) { holder.style.left = `${pt.x}px`; holder.style.top = `${pt.y}px`; }
+    };
+    ov.onRemove = () => holder.remove();
+    ov.setMap(m);
+    return () => { ov.setMap(null); };
   }, [me?.lat, me?.lng, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Drivers on duty nearby: small cars (HTML overlays under the pins), redrawn when the list changes.
@@ -307,7 +313,7 @@ function GooglePinMap({ picking, target, pins, sheetH, onPick, onFail, me, road,
     cabMarks.current = cabs.map((d) => {
       const holder = document.createElement('div');
       holder.className = 'lr-cabwrap lr-cabwrap--g';
-      holder.innerHTML = cabDotHtml(d);
+      holder.innerHTML = cabDotHtml(d, cabs);
       const ov = new maps.OverlayView();
       ov.onAdd = () => ov.getPanes().overlayLayer.appendChild(holder);
       ov.draw = () => {
@@ -1503,13 +1509,13 @@ function LocalRentalsSheet() {
               {!online ? <p className="lr-warn" role="alert">{t('You’re offline. Reconnect to book.')}</p> : null}
               <div className="lr-foot__row">
                 <button type="button" className="lr-foot__back" aria-label={t('Back')} onClick={back} disabled={booking}>
-                  <Icon name="arrow-left" size={20} />
+                  <Icon name="arrow-left" size={18} />
                 </button>
                 <button type="button" className="lr-cta" onClick={() => void book()} disabled={booking} aria-busy={booking || undefined}>
                   {booking ? t('Booking…') : payOnline && bookFare ? t('Pay {amount} & confirm', { amount: formatINR(advanceOf(bookFare.total, payChoice.percent)) }) : t(when === 'now' ? 'Book ride' : 'Schedule ride')}
                 </button>
                 <button type="button" className="lr-foot__back lr-foot__close" aria-label={t('Close')} onClick={startOver} disabled={booking}>
-                  <Icon name="close" size={20} />
+                  <Icon name="close" size={18} />
                 </button>
               </div>
             </div>

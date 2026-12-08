@@ -249,16 +249,16 @@ html body .flow-page--cabs .cs-sfuel__opt { min-height: 34px; border-radius: 11p
    the track plus half the 4px gap. */
 html body .flow-page--cabs .cs-sfuel__seg { position: relative; isolation: isolate; }
 html body .flow-page--cabs .cs-sfuel__seg::before {
-  content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; right: calc(50% + 2px); border-radius: 11px;
+  content: ''; position: absolute; top: 3px; bottom: 3px; left: calc(50% + 2px); right: 3px; border-radius: 11px;
   background: #fff7ed; box-shadow: 0 0 0 1.5px #fdba74 inset, 0 4px 12px -5px rgb(234 88 12 / .55); pointer-events: none;
-  /* Arriving at Diesel (moving left): the left edge leads. */
-  transition: left .24s cubic-bezier(.5, 0, .2, 1), right .5s cubic-bezier(.34, 1.56, .5, 1) .07s, background-color .4s ease, box-shadow .4s ease;
+  /* Arriving at Diesel (moving right): the right edge leads. */
+  transition: right .24s cubic-bezier(.5, 0, .2, 1), left .5s cubic-bezier(.34, 1.56, .5, 1) .07s, background-color .4s ease, box-shadow .4s ease;
 }
 html body .flow-page--cabs .cs-sfuel__seg[data-fuel='cng']::before {
-  left: calc(50% + 2px); right: 3px;
+  left: 3px; right: calc(50% + 2px);
   background: #ecfdf5; box-shadow: 0 0 0 1.5px #6ee7b7 inset, 0 4px 12px -5px rgb(5 150 105 / .55);
-  /* Arriving at CNG (moving right): the right edge leads. */
-  transition: right .24s cubic-bezier(.5, 0, .2, 1), left .5s cubic-bezier(.34, 1.56, .5, 1) .07s, background-color .4s ease, box-shadow .4s ease;
+  /* Arriving at CNG (moving left): the left edge leads. */
+  transition: left .24s cubic-bezier(.5, 0, .2, 1), right .5s cubic-bezier(.34, 1.56, .5, 1) .07s, background-color .4s ease, box-shadow .4s ease;
 }
 html body .flow-page--cabs .cs-sfuel__opt { z-index: 1; overflow: hidden; transition: color .3s ease, background-color var(--dur); }
 html body .flow-page--cabs .cs-sfuel__opt.is-on { background: transparent; box-shadow: none; }

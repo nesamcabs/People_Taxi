@@ -37,6 +37,7 @@ import { gstSignature, gstViewOfInvoice, mapGstDetails, tollGstAdded, type GstVi
 import { isValidLatLng } from '../utils/geo';
 import { isLocalBooking, localCancellation, localChargesFor } from '../utils/localTrip';
 import { withTimeout, errorCode } from '../utils/retry';
+import { storedTripLabel } from '../utils/tripLabel';
 
 export const BOOKINGS = 'bookings';
 const SECRETS = 'booking_secrets';
@@ -100,6 +101,13 @@ function place(prefix: 'pickup' | 'drop', d: Record<string, unknown>): GeoPlace 
     lat: typeof lat === 'number' ? lat : NaN,
     lng: typeof lng === 'number' ? lng : NaN,
   };
+}
+
+/** The server's record of the finished trip's kilometres (bookings.finalFare), or null before the trip ends. */
+function finalBillOf(v: unknown): { totalKm: number; bookedKm: number; extraKm: number; days: number } | null {
+  const f = (v && typeof v === 'object' ? v : null) as Record<string, unknown> | null;
+  const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
+  return f && n(f.totalKm) > 0 ? { totalKm: n(f.totalKm), bookedKm: n(f.quotedKm), extraKm: n(f.extraKm), days: n(f.days) } : null;
 }
 
 function mapFareBreakdown(v: unknown, adjustment?: unknown): FareBreakdown | null {
@@ -192,6 +200,7 @@ export function mapBooking(id: string, d: Record<string, unknown>): TripRecord {
     service: str(d.service) || 'Local',
     ...(Array.isArray(d.itinerary) ? { itinerary: d.itinerary.filter((p: any) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng)).map((p: any) => ({ id: str(p.id), name: str(p.name), address: str(p.address), lat: p.lat, lng: p.lng, type: 'other' as const })) } : {}),
     tripType: (d.tripType === 'Round Trip' || d.tripType === 'Local Rental' || d.tripType === 'Airport Taxi' ? d.tripType : 'One Way') as TripType,
+    serviceLabel: storedTripLabel({ tripType: d.tripType, service: d.service, tourType: d.tourType, distanceKm: num(d.distanceKm) }),
     categoryId: str(d.vehicleCategoryId),
     categoryName: (str(d.vehicleCategory || d.vehicle) || 'Cab') + (d.fuelType === 'cng' ? ' (CNG)' : ''),
     status,
@@ -213,6 +222,7 @@ export function mapBooking(id: string, d: Record<string, unknown>): TripRecord {
         ? { status: str((d.refund as Record<string, unknown>).status), amount: num((d.refund as Record<string, unknown>).amount) }
         : null,
     tollCharges: num(d.tollCharges),
+    finalBill: finalBillOf(d.finalFare),
     tollGst: tollGstAdded(d),
     extraCharges: extras?.status === 'approved' ? num(extraCustomer?.totalPaise) / 100 : 0,
     couponCode: str(d.couponCode),
@@ -345,10 +355,8 @@ export interface RideRequestInput {
   paymentMethod: PaymentMethod;
   couponCode: string;
   notes: string;
-  /** Required. For a "Ride now" it is the current time. */
+  /** Required: every booking is an advance booking. */
   scheduledAt: Date | null;
-  /** Local / Rental: whether the rider tapped "Ride now" or "Schedule". It decides whether drivers get the duty at once. */
-  pickupChoice?: 'now' | 'scheduled';
   /** Round trips: when the trip ends. Billing counts Indian calendar dates from pickup to this instant. */
   tripEndAt?: Date | null;
   /** Round trips: the trip days chosen, and (time-based) the package picked — the server works out the return time from them. */
@@ -369,8 +377,10 @@ export interface RideRequestInput {
   source?: string;
   bookingSource?: string;
   rentalHours?: number | null;
-  /** 'cng' books the trip on the vehicle's CNG rate card (One Way and Round Trip). */
+  /** The fuel the rider picked: 'cng' books on the vehicle's CNG rate card, 'diesel' on the standard one. Absent: none picked. */
   fuelType?: 'cng' | 'diesel';
+  /** Ride Now, or a time the rider scheduled: a scheduled Rental stays on drivers' Bookings however near its pickup is. */
+  pickupChoice?: 'now' | 'scheduled';
   brand?: string;
 }
 
@@ -386,16 +396,17 @@ export async function createRideRequest(input: RideRequestInput): Promise<RideRe
   if (!input.scheduledAt || !Number.isFinite(input.scheduledAt.getTime())) throw new Error('Choose your pickup date and time.');
   if (input.tripType === 'Round Trip' && !input.tripDays && (!input.tripEndAt || !Number.isFinite(input.tripEndAt.getTime()))) throw new Error('Choose how many days your round trip runs.');
   const bSource = input.bookingSource || input.source || input.brand || '';
-  const key = JSON.stringify([input.profile.uid, input.pickup.lat, input.pickup.lng, ...(input.stops ?? []).flatMap((p) => [p.lat, p.lng]), input.drop.lat, input.drop.lng, input.category.id, input.tripType, input.multicity === true, input.scheduledAt?.toISOString(), input.tripEndAt?.toISOString(), input.tripDays ?? '', input.timePackage ?? '', input.couponCode, bSource, input.rentalHours ?? null, input.addOns?.roofCarrier === true, input.addOns?.pets === true]);
+  const key = JSON.stringify([input.profile.uid, input.pickup.lat, input.pickup.lng, ...(input.stops ?? []).flatMap((p) => [p.lat, p.lng]), input.drop.lat, input.drop.lng, input.category.id, input.tripType, input.multicity === true, input.scheduledAt?.toISOString(), input.tripEndAt?.toISOString(), input.tripDays ?? '', input.timePackage ?? '', input.couponCode, bSource, input.rentalHours ?? null, input.addOns?.roofCarrier === true, input.addOns?.pets === true, input.fuelType ?? '', input.pickupChoice ?? '']);
   const requestId = pendingBookingIds.get(key) ?? doc(collection(db, BOOKINGS)).id;
   pendingBookingIds.set(key, requestId);
   // An advance booking request: it waits for NESAM's review and is not offered to any partner until then.
   await callBackend('createBooking', { requestId, pickup: input.pickup, drop: input.drop, stops: input.tripType === 'Round Trip' || input.tripType === 'One Way' ? input.stops ?? [] : [], termsAccepted: input.termsAccepted === true, ...(input.morningCutoffAccepted === true ? { morningCutoffAccepted: true } : {}), ...(input.awaitPayment === true ? { awaitPayment: true } : {}), ...(input.paymentOption ? { paymentOption: input.paymentOption } : {}),
     categoryId: input.category.id, tripType: input.multicity && input.tripType === 'Round Trip' ? 'Multicity' : input.tripType, expectedFare: input.fare.total,
     ...(input.fare.gstDetails ? { expectedGst: gstSignature(input.fare) } : {}),
-    addOns: input.addOns, paymentMethod: input.paymentMethod, couponCode: input.couponCode, notes: input.notes, fuelType: input.fuelType === 'cng' ? 'cng' : input.fuelType === 'diesel' ? 'diesel' : undefined,
+    addOns: input.addOns, paymentMethod: input.paymentMethod, couponCode: input.couponCode, notes: input.notes, fuelType: input.fuelType,
+    pickupChoice: input.pickupChoice,
     whatsapp: input.whatsapp, email: input.email || undefined,
-    scheduledAt: input.scheduledAt.toISOString(), pickupChoice: input.pickupChoice, tripEndAt: input.tripType === 'Round Trip' ? input.tripEndAt?.toISOString() : undefined,
+    scheduledAt: input.scheduledAt.toISOString(), tripEndAt: input.tripType === 'Round Trip' ? input.tripEndAt?.toISOString() : undefined,
     tripDays: input.tripType === 'Round Trip' && !input.multicity && input.tripDays ? input.tripDays : undefined,
     timePackage: input.tripType === 'Round Trip' && !input.multicity && input.timePackage ? input.timePackage : undefined,
     rentalHours: input.tripType === 'Local Rental' && input.rentalHours ? input.rentalHours : undefined,
@@ -420,6 +431,12 @@ export interface CancellationQuote {
   explanation: string;
 }
 
+/** The local-ride cancellation rule, switched on at start by the website and the mobile app. */
+let localCancelRule = false;
+export const enableLocalCancellationRule = () => {
+  localCancelRule = true;
+};
+
 export function cancellationQuote(t: TripRecord, now = Date.now()): CancellationQuote {
   if (t.status === 'Ongoing') {
     return { allowed: false, fee: 0, explanation: 'The trip has started and can no longer be cancelled. Use SOS or call support if you need help.' };
@@ -428,7 +445,7 @@ export function cancellationQuote(t: TripRecord, now = Date.now()): Cancellation
     return { allowed: false, fee: 0, explanation: 'This ride can no longer be cancelled.' };
   }
   // Local Pickup & Drop / Hourly Rental (Ride now or scheduled): free until the driver reaches the pickup, ₹50 once there.
-  if (isLocalBooking(t)) return localCancellation(t, localChargesFor(savedLocalCharges, t.categoryId));
+  if (localCancelRule && isLocalBooking(t)) return localCancellation(t, localChargesFor(savedLocalCharges, t.categoryId));
   if (t.isScheduled && t.scheduledAt) {
     const until = t.scheduledAt.getTime() - now;
     if (until > SCHEDULED_FREE_CANCEL_BEFORE_MS || t.status === 'Pending') {

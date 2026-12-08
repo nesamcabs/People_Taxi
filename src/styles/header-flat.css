@@ -1,0 +1,35 @@
+/* ── Header: a flat full-width white bar with a hairline under it, the same on all three sites (8 Dec) ──── */
+.topbar {
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 1px 0 var(--line);
+  backdrop-filter: none;
+  pointer-events: auto;
+}
+.topbar__inner {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+@media (max-width: 899.98px) {
+  .topbar {
+    padding-top: 0;
+  }
+  .topbar__inner {
+    height: 100%;
+    padding: 0;
+  }
+}
+
+/* header-icons.css, loaded later, would give the inner row a box of its own. */
+html body .shell .topbar {
+  background: #fff;
+}
+html body .shell .topbar .topbar__inner {
+  background: transparent;
+}

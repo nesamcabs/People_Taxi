@@ -1,5 +1,5 @@
 // Step 2 — choose your cab: every vehicle category priced with the server's authoritative fare.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { RideCategory } from '@core/types';
 import { SUPPORT } from '@core/config/constants';
@@ -14,7 +14,7 @@ import { useOnline } from '@/lib/hooks';
 import { categoryGroup, categoryName, categoryPhoto, isLocalOnlyCategory, localOnlyTrip, type CategoryGroup } from '@/lib/categories';
 import { tripTypeLabel } from '@/lib/services';
 import type { FuelChoice } from '@/shared/components/CabParts';
-import { draftFuelOf, fuelOfDraft, lowestTaxable, quoteForFuel, quoteMatchesFuel, type Fuel } from '@/lib/fuelQuote';
+import { fuelOfDraft, lowestTaxable, quoteForFuel, quoteMatchesFuel, type Fuel } from '@/lib/fuelQuote';
 import { FareDialog, FlowBar, PromoControl } from './parts';
 import { ACCENTS, RoundVehiclePackage, vehicleTabLabel } from './RoundVehiclePackage';
 import { EditTripDialog } from './EditTripDialog';
@@ -54,12 +54,12 @@ function LineIcon({ name, size = 16 }: { name: keyof typeof LINE_GLYPHS; size?: 
   );
 }
 
-/** The booking's one fuel: Diesel / CNG as a compact segmented control (radio buttons), above the cab list. */
+/** The booking's one fuel: CNG / Diesel as a compact segmented control (radio buttons), above the cab list. */
 function SharedFuel({ value, onChange, prices }: { value: Fuel; onChange: (v: Fuel) => void; prices: Record<Fuel, number> | null }) {
   const t = useT();
   const opts: { id: Fuel; label: string; icon: keyof typeof LINE_GLYPHS }[] = [
-    { id: 'diesel', label: msg('Diesel'), icon: 'pump' },
     { id: 'cng', label: 'CNG', icon: 'leaf' },
+    { id: 'diesel', label: msg('Diesel'), icon: 'pump' },
   ];
   // The one difference a rider has to know, in one line under the buttons.
   const save = prices ? prices.diesel - prices.cng : 0;
@@ -121,6 +121,12 @@ export function ChooseStep() {
     return [...list].sort((a, b) => (sort === 'low' ? price(a) - price(b) : price(b) - price(a)));
   }, [listed, group, sort, q.quotes]);
 
+  // CNG comes first: until the rider picks a fuel, the booking takes CNG as soon as a cab has a CNG fare. Done before the
+  // screen paints, so the Diesel fares do not flash up first.
+  useLayoutEffect(() => {
+    if (!draft.fuelType && visible.some((c) => !!q.entries.get(c.id)?.cng)) update({ fuelType: 'cng' });
+  }, [draft.fuelType, visible, q.entries, update]);
+
   // Choosing CNG moves the selection off a cab that is no longer listed; with no CNG cab at all the booking returns to Diesel.
   useEffect(() => {
     if (!cngView || !visible.length || !q.entries.size) return;
@@ -153,7 +159,7 @@ export function ChooseStep() {
   const sharedFuel: Fuel = fuelOfDraft(draft.fuelType);
   const fuelQuote = (c: RideCategory) => quoteForFuel(q.entries.get(c.id), sharedFuel);
   const offersCng = sharedFuel === 'cng' || visible.some((c) => !!cngOf(c));
-  const chooseSharedFuel = (f: Fuel) => update({ fuelType: draftFuelOf(f) });
+  const chooseSharedFuel = (f: Fuel) => update({ fuelType: f });
   // The chosen cab's server fare on each fuel, as its card shows it. Round Trip lists package fares, so none there.
   const fuelPrices = (() => {
     const entry = selected && !roundPick ? q.entries.get(selected.id) : undefined;

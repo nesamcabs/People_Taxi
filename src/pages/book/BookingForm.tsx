@@ -74,6 +74,9 @@ const NO_RECENT: GeoPlace[] = [];
 /** Pickup & Drop is for one city; a longer trip is Outstation (the same limit as the phone sheet and the server). */
 const CITY_LIMIT_KM = 40;
 
+/** Marks a pickup the app filled in from the device by itself (not one the rider tapped or searched for). */
+const AUTO_PICKUP_ID = 'place-auto-location';
+
 /** Round trips are booked for up to this many days (the server's roundTrip.maxDays). */
 const RT_MAX_DAYS = 30;
 /** The calendar date `n` days after a YYYY-MM-DD date (plain calendar arithmetic). */
@@ -97,7 +100,11 @@ export function BookingForm({
   const { draft, update } = useBooking();
   const { state: auth, openLoginModal } = useAuth();
   const { savedPlaces } = useCustomerData();
-  const { position } = useDeviceLocation(true, true);
+  // Only Local and Rental detect the location by themselves; the other services wait for the locate button beside the field.
+  const autoLocates = service === 'local' || isLocalRentals(service);
+  const autoLocatesNow = useRef(autoLocates);
+  autoLocatesNow.current = autoLocates;
+  const { position } = useDeviceLocation(true, autoLocates);
   const { online } = useOnline();
   // The selected service for the five-service selector (the same reading the phone bottom bar uses).
   const activeService = useActiveService();
@@ -131,14 +138,28 @@ export function BookingForm({
     };
   }, []);
 
-  // A device location the rider already allowed becomes the pickup, unless they chose one.
+  // Local / Rental: a device location the rider already allowed becomes the pickup, unless they chose one. That
+  // filled-in pickup does not follow the rider to Outstation or Airport.
   useEffect(() => {
-    if (!position || pickupFromGps.current || pickup || service === 'airport') return;
+    if (!autoLocates) {
+      if (pickup?.id === AUTO_PICKUP_ID) {
+        pickupFromGps.current = false;
+        update({ pickup: null });
+      }
+      return;
+    }
+    if (!position || pickupFromGps.current || pickup) return;
     pickupFromGps.current = true;
     void reverseGeocode(position).then((p) => {
-      if (mounted.current) update((d) => (d.pickup ? {} : { pickup: { ...p, type: 'current' } }));
+      if (!mounted.current) return;
+      // The rider moved to another service while the address was being read.
+      if (!autoLocatesNow.current) {
+        pickupFromGps.current = false;
+        return;
+      }
+      update((d) => (d.pickup ? {} : { pickup: { ...p, id: AUTO_PICKUP_ID, type: 'current' } }));
     });
-  }, [position, pickup, update, service]);
+  }, [position, pickup, update, autoLocates]);
 
   // Rentals drive within the pickup city: the destination is the city-disposal placeholder, rebuilt whenever the pickup changes.
   useEffect(() => {
@@ -250,11 +271,12 @@ export function BookingForm({
   };
 
   // ── Stops ───────────────────────────────────────────────────────────────
-  // The office sets how many a day for One Way and Round Trip; a longer Round Trip gets that many for each day.
+  // Round Trip only: this site takes no stops on a One Way. The office sets how many a day; a longer trip gets that many for each day.
   const stopRules = useStopRules();
-  const maxStops = service !== 'outstation' ? 0 : outstationTrip === 'Round Trip' ? stopLimit(stopRules.roundTrip, days) : stopLimit(stopRules.oneWay);
+  const stopTrip = service === 'outstation' && outstationTrip === 'Round Trip';
+  const maxStops = stopTrip ? stopLimit(stopRules.roundTrip, days) : 0;
   // Stops already chosen stay listed (to be removed) even when this trip takes fewer.
-  const showStops = service === 'outstation' && (maxStops > 0 || draft.stops.length > 0);
+  const showStops = stopTrip && (maxStops > 0 || draft.stops.length > 0);
 
   // ── Validation ──────────────────────────────────────────────────────────
   const validate = (): Errors => {
@@ -387,7 +409,7 @@ export function BookingForm({
   const stopField = (stop: GeoPlace, index: number) => stopRow(stop, index);
 
   return (
-    <section className="bf" id="book-console" aria-labelledby="bf-title">
+    <section className="bf bf--calm" id="book-console" aria-labelledby="bf-title">
       <div className="bf-head">
         <h2 id="bf-title">{title}</h2>
         <p>{service === 'multicity' ? t('Plan multi-stop itineraries with transparent upfront package quotes.') : t('Verified drivers. Upfront fares. Pay at drop.')}</p>

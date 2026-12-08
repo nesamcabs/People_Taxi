@@ -200,6 +200,8 @@ export interface TripRecord {
   drop: GeoPlace;
   service: string;
   tripType: TripType;
+  /** The name the app shows (utils/tripLabel.ts), read from all the booking stores. Display only. */
+  serviceLabel?: 'Local' | 'Rental' | 'One Way' | 'Round Trip' | 'Multicity' | 'Airport';
   categoryId: string;
   categoryName: string;
   status: BookingStatus;
@@ -216,6 +218,8 @@ export interface TripRecord {
   /** Refund recorded on a cancelled booking (status Pending / Processing / Completed …). */
   refund: { status: string; amount: number } | null;
   tollCharges: number;
+  /** Set when the trip ended: what was actually run against what was booked. The bill is then the final one. */
+  finalBill?: { totalKm: number; bookedKm: number; extraKm: number; days: number } | null;
   /** GST added on the toll / parking receipts, when the booking's GST rule says so. */
   tollGst?: number;
   /** Extra charges (waiting / hill / roof carrier) the office approved for this trip, incl. any GST, in rupees; 0 until then. */

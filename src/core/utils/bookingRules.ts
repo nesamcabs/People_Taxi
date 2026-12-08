@@ -4,9 +4,8 @@ import type { RideCategory } from '../types';
 import { formatINR } from './format';
 
 /**
- * How many days ahead a pickup can be booked. Starts at the server's default (30) and follows the office's setting
- * (admin → Settings → "Advance booking limit", saved as settings/operations.bookingMaxAdvanceDays) once it has been read,
- * so the calendar and the checks here offer exactly what the booking server accepts.
+ * How many days ahead a pickup can be booked. Starts at the server's default (30); the website then follows the office's
+ * setting (admin → Settings → "Advance booking limit", saved as settings/operations.bookingMaxAdvanceDays).
  */
 let maxAdvanceDays = SCHEDULE_MAX_DAYS;
 export const getMaxAdvanceDays = () => maxAdvanceDays;
@@ -53,8 +52,11 @@ export const NOTES_MAX = 300;
  * One notes string for the booking server: the structured extras the app collects (flight number,
  * a different travelling passenger) come first so a cut-off only ever shortens the customer's own words.
  */
-export function composeBookingNotes(p: { flight?: string; passengerName?: string; passengerMobile?: string; notes?: string }): string {
+export function composeBookingNotes(p: { customerName?: string; flight?: string; passengerName?: string; passengerMobile?: string; notes?: string }): string {
   const parts: string[] = [];
+  // When someone else travels, the booker is named so the driver and office know who to call.
+  const booker = (p.customerName ?? '').trim();
+  if (booker) parts.push(`Booked by: ${booker}`);
   const flight = (p.flight ?? '').trim();
   if (flight) parts.push(`Flight: ${flight}`);
   const name = (p.passengerName ?? '').trim();
@@ -64,4 +66,9 @@ export function composeBookingNotes(p: { flight?: string; passengerName?: string
   const note = (p.notes ?? '').trim();
   const joined = head && note ? `${head} | ${note}` : head || note;
   return joined.slice(0, NOTES_MAX);
+}
+
+/** The earliest pickup a rider can choose: the minimum lead time after `now`, rounded up to the next 5 minutes. */
+export function earliestSlot(now = Date.now()): Date {
+  return new Date(Math.ceil((now + SCHEDULE_MIN_LEAD_MIN * 60000) / 300000) * 300000);
 }

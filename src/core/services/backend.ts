@@ -9,9 +9,15 @@
 // with a `functions/<code>` code so describeCallError keeps working unchanged.
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { app, auth } from '../config/firebase';
+import { currentIdToken } from './session';
 import { browserMemory, createApiClient, parseBases } from './apiClient';
 
-const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').trim().replace(/\/+$/, '');
+// The booking server. Builds always talk to it (the Firebase callables they fall back to are not deployed, so nothing that
+// needs the server would work), whether or not the build's environment variable was set; an explicit value still wins, and
+// EXPO_PUBLIC_USE_FIREBASE_EMULATORS=true keeps the local emulators in use.
+const DEFAULT_API_URL = 'https://nesam-travels-api.vercel.app';
+const configuredApiUrl = (process.env.EXPO_PUBLIC_API_URL ?? '').trim();
+const API_URL = (configuredApiUrl || (process.env.EXPO_PUBLIC_USE_FIREBASE_EMULATORS === 'true' ? '' : DEFAULT_API_URL)).replace(/\/+$/, '');
 
 /**
  * Local development only: the dev server forwards this path to the deployed functions, so the browser sees a same-origin
@@ -23,18 +29,22 @@ const callableFunctions = () => (FN_PROXY && typeof window !== 'undefined' ? get
 /** True when server functions go through the HTTP API instead of Firebase callables. */
 export const usesHttpApi = API_URL.length > 0;
 
-// Where this site runs: a browser (CORS applies, and its own address may forward /api) or a native app (neither).
+// Where this page runs: a browser (CORS applies, and its own address may forward /api) or a native app (neither).
 const pageOrigin = typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.origin ?? '') ? window.location.origin : '';
-/** Addresses tried in order: the API, any extras from EXPO_PUBLIC_API_FALLBACK_URLS, then this site's own /api forwarder when it has one. */
-const BASES = [...new Set([API_URL, ...parseBases(process.env.EXPO_PUBLIC_API_FALLBACK_URLS), ...(pageOrigin ? [''] : [])])];
+/**
+ * Addresses tried in order: the API, any extra addresses from EXPO_PUBLIC_API_FALLBACK_URLS, and in a browser this site's own
+ * /api forwarder (vercel.json), which is never a cross-site request and so never needs CORS.
+ */
+const BASES = [...new Set([API_URL, ...parseBases(process.env.EXPO_PUBLIC_API_FALLBACK_URLS), ...(pageOrigin ? [''] : [])])].filter((b, i) => i === 0 || b !== API_URL);
 
 const client = createApiClient({
   bases: BASES,
   pageOrigin,
   // Signed out: sent without a token; the server only answers its public (read-only) functions.
   getToken: async (force) => {
+    if (!force) return currentIdToken();
     const user = auth.currentUser;
-    return user ? user.getIdToken(!!force) : '';
+    return user ? user.getIdToken(true) : '';
   },
   memory: pageOrigin ? browserMemory() : undefined,
   log: (event, info) => console.warn('[NESAM API]', event, info),
@@ -73,8 +83,8 @@ export function settlePayout(payoutRequestId: string): void {
 }
 
 /**
- * Connection check, runnable any time in the browser console as `nesamApiCheck()`: it tries every address this site can use and says
- * which work, which are blocked or down, and what to do. Nothing is sent but an unknown function name; no data, no token.
+ * Connection check, runnable any time in the browser console as `nesamApiCheck()`: it tries every address this app can use and
+ * says which work, which are blocked or down, and what to do. Nothing is sent but an unknown function name; no data, no token.
  */
 export async function diagnoseApi(): Promise<Record<string, unknown>> {
   if (!usesHttpApi) return { verdict: 'Not using the HTTP API: set the API address (see the project settings) or remove the Firebase-callables switch.' };

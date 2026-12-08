@@ -9,6 +9,7 @@
 
   /* Brand — cobalt blue */
   --brand: #1665e8;
+  --brand-rgb: 22 101 232;
   --brand-hover: #0f52c4;
   --brand-press: #0b3f9c;
   --brand-soft: #edf4ff;
@@ -133,7 +134,7 @@
   --max: 100%;
   /* Narrow reading / form column (legal text, single-card pages). */
   --measure: 760px;
-  --nav-h: 84px;
+  --nav-h: 76px;
   --tabbar-h: 64px;
   --tabbar-gap: 12px;
   --tap: 48px;
@@ -155,6 +156,6 @@
 
 @media (max-width: 899.98px) {
   :root {
-    --nav-h: 72px;
+    --nav-h: 60px;
   }
 }

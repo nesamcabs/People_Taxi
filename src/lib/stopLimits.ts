@@ -2,7 +2,7 @@
 // same ones (functions/src/domain/stopLimits.ts), so what the form offers is what can be booked.
 import { useEffect, useState } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '../core/config/firebase';
+import { db } from '@/platform/firebase';
 
 /** The most stops one booking may carry, however many days it lasts. */
 const STOP_CEILING = 8;
