@@ -196,13 +196,19 @@ html body .dialog.dlg-signin .login-modal__head { display: grid; justify-items: 
 html body .dialog.dlg-signin .login-modal__sub { max-width: 32ch; margin: 0; color: #6b7894; font-size: .78rem; font-weight: 600; line-height: 1.5; }
 .lg-brand { display: grid; justify-items: center; gap: 7px; width: 100%; }
 .lg-brand img { width: auto; height: 30px; object-fit: contain; }
-.lg-brand__road { position: relative; width: 150px; height: 20px; }
-.lg-brand__road::before { content: ''; position: absolute; top: 9px; left: 0; right: 0; border-top: 2px dashed #bcd2fb; }
-.lg-brand__road > i { position: absolute; top: 0; left: calc(50% - 10px); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--brand, #1665e8); box-shadow: 0 0 0 4px #eaf1ff; color: #fff; }
-.lg-brand__road > b { position: absolute; top: 6px; right: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--sun, #ffc53d); }
-@media (prefers-reduced-motion: no-preference) { .lg-brand__road > i { animation: lg-drive 3.2s ease-in-out infinite alternate; } }
-@keyframes lg-drive { from { left: 8%; } to { left: 76%; } }
 html body .dialog.dlg-signin .login-modal__form { display: grid; gap: 11px; }
+/* Sign in: three promises as stops on a dashed road, a small cab driving between the first and the last. */
+html body .dialog.dlg-signin .lg-perks { position: relative; padding: 12px 4px 10px; border: 1.5px solid #e1ebfd; border-radius: 16px; background: linear-gradient(180deg, #f3f7ff, #fff); }
+html body .dialog.dlg-signin .lg-perks::before { content: ''; position: absolute; top: 28px; left: 16.67%; right: 16.67%; border-top: 3px dashed #b9cff7; }
+html body .dialog.dlg-signin .lg-perks ul { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+html body .dialog.dlg-signin .lg-perks li { display: grid; justify-items: center; align-content: start; gap: 7px; padding: 0 4px; color: #0f1f3d; font-size: .64rem; font-weight: 800; line-height: 1.3; text-align: center; text-wrap: balance; }
+html body .dialog.dlg-signin .lg-perks__n { display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid var(--brand, #1665e8); border-radius: 50%; background: #fff; color: var(--brand, #1665e8); }
+html body .dialog.dlg-signin .lg-perks li:last-child .lg-perks__n { background: var(--brand, #1665e8); color: #fff; }
+html body .dialog.dlg-signin .lg-perks__cab { position: absolute; z-index: 2; top: 20px; left: calc(16.67% - 17px); width: 34px; height: 18px; border-radius: 9px 9px 5px 5px; background: var(--sun, #ffc53d); box-shadow: inset 0 -4px 0 rgb(0 0 0 / .12), 0 3px 6px rgb(15 31 61 / .25); pointer-events: none; }
+html body .dialog.dlg-signin .lg-perks__cab::before { content: ''; position: absolute; top: -7px; left: 8px; width: 18px; height: 9px; border-radius: 7px 7px 0 0; background: var(--sun, #ffc53d); }
+html body .dialog.dlg-signin .lg-perks__cab::after { content: ''; position: absolute; bottom: -4px; left: 4px; width: 8px; height: 8px; border-radius: 50%; background: #0f1f3d; box-shadow: 18px 0 0 #0f1f3d; }
+@media (prefers-reduced-motion: no-preference) { html body .dialog.dlg-signin .lg-perks__cab { animation: lg-perks-run 5s ease-in-out infinite alternate; } }
+@keyframes lg-perks-run { from { left: calc(16.67% - 17px); } to { left: calc(83.33% - 17px); } }
 html body .dialog.dlg-signin .phone-entry { grid-template-columns: 108px minmax(0, 1fr); gap: 0; overflow: hidden; border: 1.5px solid #cfdefc; border-radius: 16px; background: #fff; transition: border-color .15s ease, box-shadow .15s ease; }
 html body .dialog.dlg-signin .phone-entry:focus-within { border-color: var(--brand, #1665e8); box-shadow: 0 0 0 3px rgb(22 101 232 / .14); }
 html body .dialog.dlg-signin .country-code { gap: 0; padding: 7px 6px 3px 11px; border-right: 1.5px solid #e6edfb; background: #f6f9ff; }
@@ -226,3 +232,34 @@ html body .dialog.dlg-signin .login-modal__links { justify-content: center; gap:
   html body .page .pay-list .pay-row__amount { min-width: 82px; padding-inline: 7px; }
   html body .dialog.dlg-signin .dialog__body { padding-inline: 14px; }
 }
+
+/* Sign in, smaller and in the middle of the screen on a phone too (it was a sheet from the bottom). */
+html body .dialog.dlg-signin { max-width: 336px; }
+html body .dialog.dlg-signin .dialog__head { padding: 16px 44px 0; }
+html body .dialog.dlg-signin .dialog__head h2 { font-size: .98rem; }
+html body .dialog.dlg-signin .dialog__body { padding: 6px 16px 16px; }
+html body .dialog.dlg-signin .login-modal { gap: 10px; }
+html body .dialog.dlg-signin .login-modal__sub { font-size: .74rem; line-height: 1.45; }
+html body .dialog.dlg-signin .lg-brand img { height: 26px; }
+html body .dialog.dlg-signin .phone-entry { grid-template-columns: 98px minmax(0, 1fr); border-radius: 14px; }
+html body .dialog.dlg-signin :is(.country-code select, .phone-entry .input) { height: 28px; min-height: 28px; font-size: .9rem; }
+html body .dialog.dlg-signin .login-modal__form { gap: 9px; }
+html body .dialog.dlg-signin .login-modal__form > button[type='submit'] { min-height: 44px; font-size: .85rem; }
+html body .dialog.dlg-signin .login-modal__form > button[type='submit']::after { width: 32px; height: 32px; }
+html body .dialog.dlg-signin .login-modal__agree { font-size: .62rem; line-height: 1.5; }
+@media (max-width: 639.98px) {
+  html body .overlay:has(> .dialog.dlg-signin) { place-items: center; padding: 16px; }
+  html body .dialog.dlg-signin { width: 100%; max-height: calc(100dvh - 32px); border-radius: 26px; animation: pop 220ms var(--ease-out); }
+  html body .dialog.dlg-signin::before { display: none; }
+}
+
+/* Title and logo on one line: "Sign in to" then the logo; the logo is not repeated under it. */
+html body .dialog.dlg-signin .dialog__head h2 .lg-title { display: inline-flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+html body .dialog.dlg-signin .dialog__head h2 .lg-title img { width: auto; height: 22px; object-fit: contain; }
+html body .dialog.dlg-signin--brand-in-title .lg-brand img { display: none; }
+
+/* Continue: sun-yellow capsule with a solid lower edge that presses down (design B). */
+html body .dialog.dlg-signin .login-modal__form > button[type='submit'] { width: min(100%, 210px); min-height: 48px; padding: 0 20px; justify-self: center; border: 0; border-radius: 999px; background: var(--sun, #ffc53d); box-shadow: 0 5px 0 #d9a21a; color: #0f1f3d; font-size: .95rem; font-weight: 900; letter-spacing: 0; text-transform: none; transition: transform .1s ease, box-shadow .1s ease; }
+html body .dialog.dlg-signin .login-modal__form > button[type='submit']::before, html body .dialog.dlg-signin .login-modal__form > button[type='submit']::after { content: none; }
+html body .dialog.dlg-signin .login-modal__form > button[type='submit']:not(:disabled):active { transform: translateY(4px); box-shadow: 0 1px 0 #d9a21a; }
+html body .dialog.dlg-signin .login-modal__form > button[type='submit']:disabled { background: var(--sun, #ffc53d); box-shadow: none; opacity: .45; filter: saturate(.5); }
