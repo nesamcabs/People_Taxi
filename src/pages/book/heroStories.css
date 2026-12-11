@@ -16,6 +16,10 @@
   html body .home .home-hero > .stories ~ .bf { position: relative; }
   /* A short form (Airport) must not be centred down the screen: the photograph starts under the header. */
   html body .home .home-hero:has(> .stories) { justify-content: flex-start; align-content: start; }
+  /* No empty band under the form (11/12): phone-fit.css makes the hero a full screen tall and pads it for the bottom bar,
+     which centred the old logo hero; with the photograph on top the card sits at the top, so all that height was left
+     blank between Find Cab and "Ways to travel". The hero now ends just under the card. */
+  html body .home .home-hero:has(> .stories) { min-height: 0; padding-bottom: 8px; }
 
   /* The photograph fills the whole hero; only the words sit on it, small, with no white band behind them. */
   .stories__reel { position: absolute; inset: 0; overflow: hidden; }

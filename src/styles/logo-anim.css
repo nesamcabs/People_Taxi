@@ -13,15 +13,17 @@
   line-height: 0;
   vertical-align: middle;
 }
+/* The phone header wraps the logo in <picture> (a tight-cut logo on phones); the wrapper takes no box of its own. */
+.logo-anim > picture { display: contents; }
 /* On a narrow phone the header squeezes the logo: the picture shrinks (object-fit: contain) instead of being cut off. */
-.logo-anim > img {
+.logo-anim img {
   display: block;
   min-width: 0;
   max-width: 100%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .logo-anim > img {
+  .logo-anim img {
     transform-origin: 12% 55%;
     animation: logo-write 1.5s cubic-bezier(0.25, 0.8, 0.3, 1) 0.15s backwards;
   }
@@ -41,7 +43,7 @@
   }
 
   /* The header's own hover lift moves the wrapper, so the shine stays exactly on the letters. */
-  .brand:hover .logo-anim > img {
+  .brand:hover .logo-anim img {
     transform: none;
   }
   .brand .logo-anim {

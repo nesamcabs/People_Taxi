@@ -24,9 +24,9 @@ import { AiChatbot } from './AiChatbot';
 import { ALL_ROUTES } from '@/pages/routes/routesData';
 import { msg, useT } from '@/i18n';
 
-export function Brand({ compact = false, light = false }: { compact?: boolean; light?: boolean }) {
+export function Brand({ compact = false, light = false, header = false }: { compact?: boolean; light?: boolean; header?: boolean }) {
   const t = useT();
-  const img = (
+  const plain = (
     <img
       src={compact ? '/brand/peopletaxi-symbol.png' : '/brand/peopletaxi-transparent.webp'}
       alt="People Taxi"
@@ -35,6 +35,17 @@ export function Brand({ compact = false, light = false }: { compact?: boolean; l
       style={{ objectFit: 'contain' }}
     />
   );
+  // Phone header (11/12, "like NESAM Cabs"): the wordmark cut tight to its letters, as NESAM's logo-line.png is, so it
+  // fills the same 32px row height in the same place. Desktop, the drawer and the footer keep the full picture.
+  const img =
+    header && !compact ? (
+      <picture>
+        <source media="(max-width: 899.98px)" srcSet="/brand/peopletaxi-header.png" />
+        {plain}
+      </picture>
+    ) : (
+      plain
+    );
   return (
     <Link to="/" className={`brand ${compact ? 'brand--compact' : ''} ${light ? 'brand--light' : ''}`} aria-label={t('People Taxi — book a ride')}>
       {/* The full wordmark animates (logo-anim.css). The symbol alone and the footer's white-card logo stay still. */}
@@ -485,6 +496,9 @@ function Footer() {
               <li>
                 <Link to="/legal#deletion">{t('Account & Data Deletion')}</Link>
               </li>
+              <li>
+                <Link to="/photo-credits">{t('Photo credits')}</Link>
+              </li>
             </ul>
           </nav>
         </div>
@@ -611,7 +625,7 @@ export function Shell() {
             <button type="button" className="menu-btn" aria-label={t('Open menu')} aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
               <MenuIcon size={26} />
             </button>
-            <Brand />
+            <Brand header />
             <nav className="topnav" aria-label={t('Main')}>
               {TOP_NAV.map((n) => {
                 const alerts = n.to === '/notifications';
